@@ -8,7 +8,7 @@ config.color_scheme = "Catppuccin Mocha"
 config.colors = { tab_bar = { background = "#141414" }, background = "#141414" }
 config.default_cwd = "D:/Code"
 config.default_prog = { pwsh, "-nologo" }
-config.font_size = 14
+config.font_size = 12
 config.font = wezterm.font("Berkeley Mono")
 config.hide_tab_bar_if_only_one_tab = true
 config.keys = {
@@ -42,7 +42,7 @@ config.line_height = 1.4
 config.show_new_tab_button_in_tab_bar = false
 config.tab_max_width = 24
 config.use_fancy_tab_bar = false
--- config.window_background_opacity = 0.78
+config.window_background_opacity = 0.98
 -- config.win32_system_backdrop = "Mica"
 config.window_decorations = "RESIZE"
 config.window_padding = { left = 4, right = 0, top = "30", bottom = 0 }
