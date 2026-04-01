@@ -1,10 +1,10 @@
-/** biome-ignore-all lint/a11y/noStaticElementInteractions: ok */
-/** biome-ignore-all lint/a11y/useKeyWithClickEvents: ok */
+/** biome-ignore-all lint/a11y/noStaticElementInteractions: off */
 
-import React, { useEffect, useState } from "https://esm.sh/react@18?dev";
-import confetti from "https://esm.sh/canvas-confetti@1.6.0";
+import React from "https://esm.sh/react@18?dev";
 import { createRoot } from "https://esm.sh/react-dom@18/client?dev";
 import * as zebar from "https://esm.sh/zebar@2";
+
+// import confetti from "https://esm.sh/canvas-confetti@1.6.0";
 
 const providers = zebar.createProviderGroup({
     battery: { type: "battery" },
@@ -75,8 +75,8 @@ createRoot(document.getElementById("root")).render(<App />);
 // }
 
 function App() {
-    const [output, setOutput] = useState(providers.outputMap);
-    useEffect(() => providers.onOutput(() => setOutput(providers.outputMap)), []);
+    const [output, setOutput] = React.useState(providers.outputMap);
+    React.useEffect(() => providers.onOutput(() => setOutput(providers.outputMap)), []);
 
     function getNetworkIcon(networkOutput) {
         switch (networkOutput.defaultInterface?.type) {
@@ -125,17 +125,19 @@ function App() {
 
     function getBetterName(focusedContainer) {
         const processName = focusedContainer?.processName?.toLowerCase();
-        const key = processName === "applicationframehost" ? focusedContainer?.title.toLowerCase() : processName.toUpperCase();
+        const key =
+            processName === "applicationframehost" ? focusedContainer?.title.toUpperCase() : processName.toUpperCase();
         const map = {
             "MICROSOFT STORE": "STORE",
             "WEZTERM-GUI": "WEZTERM",
-            FPILOT: "exploRER",
-            MSEDGE: "edge",
+            FPILOT: "EXPLORER",
+            MSEDGE: "EDGE",
             MSEDGEWEBVIEW2: "EDGE DEVTOOLS",
-            PGADMIN4: "pg ADMIN",
+            PGADMIN4: "PG ADMIN",
             MONGODBCOMPASS: "COMPASS",
             WINDOWSTERMINAL: "TERMINAL",
             "SPARK DESKTOP": "SPARK",
+            "STREMIO ENHANCED": "STREMIO",
         };
         return map[key] || key.toUpperCase();
     }
@@ -148,16 +150,16 @@ function App() {
                     <div className="workspaces">
                         {output.glazewm.currentWorkspaces.map((workspace) => (
                             <button
-                                type="button"
                                 className={`workspace ${workspace.hasFocus && "focused"} ${workspace.isDisplayed && "displayed"}`}
-                                onClick={() => output.glazewm.runCommand(`focus --workspace ${workspace.name}`)}
                                 key={workspace.name}
+                                onClick={() => output.glazewm.runCommand(`focus --workspace ${workspace.name}`)}
+                                type="button"
                             >
                                 {workspace.displayName ?? workspace.name}
                             </button>
                         ))}
                         {output.glazewm?.focusedContainer?.processName && (
-                            <button type="button" className={"workspace focused displayed"}>
+                            <button className={"workspace focused displayed"} type="button">
                                 {getBetterName(output.glazewm?.focusedContainer)}
                             </button>
                         )}
@@ -185,7 +187,11 @@ function App() {
                         </>
                     );
                 })()}
-                <span onClick={() => confetti()} style={{ marginLeft: "10px", cursor: "pointer" }}>
+                <span
+                    // onClick={() => confetti()}
+                    onClick={() => window.location.reload()}
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                >
                     {output.weather && getWeatherIcon(output.weather)}
                 </span>
             </div>
@@ -197,6 +203,7 @@ function App() {
                         {output.network.defaultGateway?.ssid.slice(0, 8).toUpperCase()}
                     </div>
                 )}
+
                 {output.memory && (
                     <div className="memory">
                         <i className="nf nf-fae-chip"></i>
@@ -205,7 +212,7 @@ function App() {
                 )}
 
                 {output.cpu && (
-                    <div className="cpu">
+                    <div className="cpu" onClick={() => output.glazewm.runCommand("shell-exec btop")}>
                         <i className="nf nf-oct-cpu"></i>
                         {/* Change the text color if the CPU usage is high. */}
                         <span className={output.cpu.usage > 85 ? "high-usage" : ""}>

@@ -2,6 +2,7 @@
 return {
     'olimorris/codecompanion.nvim',
     -- 'raghavtandon13/codecompanion.nvim',
+    enabled = false,
     event = 'VeryLazy',
     opts = {
         strategies = { chat = { slash_commands = { ['file'] = { opts = { provider = 'snacks' } } } } },

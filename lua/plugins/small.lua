@@ -3,6 +3,7 @@
 return {
 
     --[[ ENABLED PLUGINS ]]
+
     {
         'cameron-wags/rainbow_csv.nvim',
         config = true,
@@ -43,7 +44,7 @@ return {
     },
     { 'echasnovski/mini.pairs', event = 'VeryLazy', version = '*', opts = {} },
     { 'echasnovski/mini.surround', event = 'VeryLazy', version = '*', opts = {} },
-    { 'esmuellert/vscode-diff.nvim', cmd = { 'CodeDiff' }, dependencies = { 'MunifTanjim/nui.nvim' } },
+    -- { 'esmuellert/vscode-diff.nvim', cmd = { 'CodeDiff' }, dependencies = { 'MunifTanjim/nui.nvim' } },
     {
         'folke/flash.nvim',
         event = 'VeryLazy',
@@ -205,7 +206,7 @@ return {
             vim.cmd([[ CsvViewEnable ]])
         end,
     },
-    { 'https://gitlab.com/HiPhish/rainbow-delimiters.nvim', config = function() end },
+    -- { 'https://gitlab.com/HiPhish/rainbow-delimiters.nvim', config = function() end },
     { 'iamyoki/buffer-reopen.nvim', opts = {} },
     {
         'kevinhwang91/nvim-ufo',
@@ -278,22 +279,16 @@ return {
         },
     },
     { 'mg979/vim-visual-multi', branch = 'master', event = 'VeryLazy' },
-    {
-        'micahkepe/todo.nvim',
-        cmd = 'Todo',
-        opts = { border = 'rounded', todo_file = 'D:/Notes/TODO.md', todo_title = 'TODOs' },
-    },
-    {
-        'michaelrommel/nvim-silicon',
-        lazy = true,
-        cmd = 'Silicon',
-        main = 'nvim-silicon',
-        opts = { disable_defaults = true, line_offset = function(args) return args.line1 end, font = 'Berkeley Mono' },
-    },
+    -- {
+    --     'micahkepe/todo.nvim',
+    --     cmd = 'Todo',
+    --     opts = { border = 'rounded', todo_file = 'D:/Notes/TODO.md', todo_title = 'TODOs' },
+    -- },
     { 'mrjones2014/smart-splits.nvim', opts = {} },
     { 'nvim-tree/nvim-web-devicons', opts = {} },
     {
         'OXY2DEV/markview.nvim',
+	enabled = false,
         filetype = { 'markdown', 'markdown_inline', 'Avante', 'codecompanion' },
         config = function()
             local function heading(level)

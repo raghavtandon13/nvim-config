@@ -59,13 +59,13 @@ return {
             lualine_a = { { 'mode' } },
             lualine_b = {
                 'branch',
-                {
-                    function()
-                        local spinner = require('plugins.components.lualine_codecompanion_spinner')
-                        return spinner:update_status() or ''
-                    end,
-                    color = { fg = '#ff9e64' },
-                },
+                -- {
+                --     function()
+                --         local spinner = require('plugins.components.lualine_codecompanion_spinner')
+                --         return spinner:update_status() or ''
+                --     end,
+                --     color = { fg = '#ff9e64' },
+                -- },
                 {
                     function()
                         local spinner = require('lualine_components.codecompanion_spinner')()

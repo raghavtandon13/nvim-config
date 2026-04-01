@@ -1,218 +1,386 @@
+# ============================================================
+# GENERAL WM SETTINGS
+# ============================================================
+
 general:
-        startup_commands: ["shell-exec zebar"]
-        focus_follows_cursor: false
-        toggle_workspace_on_refocus: false
-        cursor_jump:
-                enabled: false
-                trigger: "window_focus"
+    # Commands executed when the window manager starts
+    # startup_commands: ["shell-exec zebar"]
+    startup_commands: ["shell-exec C:/Users/ragha/utils/glazewm-switch.exe"]
+
+    # Whether focus follows the mouse cursor
+    focus_follows_cursor: false
+
+    # When refocusing the WM, do not toggle workspace
+    toggle_workspace_on_refocus: false
+
+    # Jump cursor when window focus changes
+    cursor_jump:
+        enabled: false
+        trigger: "window_focus"
+
+ipc:
+    enabled: true
+    port: 6123
+
+# ============================================================
+# WINDOW GAPS
+# ============================================================
 
 gaps:
-        inner_gap: "0px"
-        outer_gap:
-                top: "0px"
-                right: "0px"
-                bottom: "0px"
-                left: "0px"
+    # Space between windows
+    inner_gap: "0px"
+
+    # Space between windows and screen edges
+    outer_gap:
+        top: "0px"
+        right: "0px"
+        bottom: "0px"
+        left: "0px"
+
+# ============================================================
+# WINDOW VISUAL EFFECTS
+# ============================================================
 
 window_effects:
-        focused_window:
-                corner_style:
-                        enabled: true
-                        style: "square"
-                border:
-                        enabled: true
-                        color: "#2c2f33"
+    # Appearance of focused window
+    focused_window:
+        corner_style:
+            enabled: true
+            style: "square"
 
-        other_windows:
-                corner_style:
-                        enabled: true
-                        style: "square"
-                border:
-                        enabled: true
-                        color: "#1e1e1e"
+        border:
+            enabled: true
+            color: "#2c2f33"
+
+    # Appearance of non-focused windows
+    other_windows:
+        corner_style:
+            enabled: true
+            style: "square"
+
+        border:
+            enabled: true
+            color: "#1e1e1e"
+
+# ============================================================
+# WINDOW BEHAVIOR DEFAULTS
+# ============================================================
 
 window_behavior:
-        initial_state: "tiling"
-        state_defaults:
-                floating:
-                        centered: true
-                        shown_on_top: false
-                fullscreen:
-                        maximized: false
-                        shown_on_top: false
+    # New windows start tiled
+    initial_state: "tiling"
+
+    state_defaults:
+        floating:
+            centered: true
+            shown_on_top: false
+
+        fullscreen:
+            maximized: false
+            shown_on_top: false
+
+# ============================================================
+# WORKSPACES
+# ============================================================
 
 workspaces:
-        - name: "1"
-        - name: "2"
-        - name: "3"
-        - name: "4"
-        - name: "5"
-        - name: "6"
-        - name: "7"
-        - name: "8"
-        - name: "9"
+    - name: "1"
+    - name: "2"
+    - name: "3"
+    - name: "4"
+    - name: "5"
+    - name: "6"
+    - name: "7"
+    - name: "8"
+    - name: "9"
+
+# ============================================================
+# WINDOW RULES
+# Windows matching these rules will be ignored by the WM
+# ============================================================
 
 window_rules:
-        - commands: ["ignore"]
-          match:
-                  - window_process: { equals: "zebar" }
-                  - window_title: { regex: "[Pp]icture.in.[Pp]icture" }
-                    window_class: { regex: "Chrome_WidgetWin_1|MozillaDialogClass" }
-                  - window_process: { equals: "PowerToys.PowerAccent" }
-                  - window_process: { equals: "Lively" }
-                    window_class: { regex: "HwndWrapper*" }
-                  - window_title: { regex: "Calculator" }
+    - commands: ["ignore", "set-floating"]
+      match:
+          - window_title: { equals: "GlazeWM Switcher" }
+
+    - commands: ["ignore"]
+      match:
+          - window_process: { equals: "zebar" }
+          - window_title: { regex: "[Pp]icture.in.[Pp]icture" }
+            window_class: { regex: "Chrome_WidgetWin_1|MozillaDialogClass" }
+          - window_process: { equals: "PowerToys.PowerAccent" }
+          - window_process: { equals: "Lively" }
+            window_class: { regex: "HwndWrapper*" }
+          - window_title: { regex: "Calculator" }
+
+          # - window_title: { equals: "GlazeWM Switcher" }
+          #   effects:
+          #       floating: true
+          #       sticky: true
+          #       show_border: false
+          #       on_top: true
+
+# window_behavior:
+#   state_defaults:
+#     floating:
+#       centered: false
+#       shown_on_top: true
+
+# ============================================================
+# BINDING MODES
+# Temporary modes that change keyboard behavior
+# ============================================================
 
 binding_modes:
-        - name: "resize"
-          keybindings:
-                  - commands: ["resize --width -2%"]
-                    bindings: ["h", "left"]
-                  - commands: ["resize --width +2%"]
-                    bindings: ["l", "right"]
-                  - commands: ["resize --height +2%"]
-                    bindings: ["k", "up"]
-                  - commands: ["resize --height -2%"]
-                    bindings: ["j", "down"]
-                  - commands: ["wm-disable-binding-mode --name resize"]
-                    bindings: ["escape", "enter"]
+    # ------------------------
+    # RESIZE MODE
+    # ------------------------
+    - name: "resize"
+      keybindings:
+          - commands: ["resize --width -2%"]
+            bindings: ["h", "left"]
 
-        - name: "pause"
-          keybindings:
-                  - commands: ["wm-disable-binding-mode --name pause"]
-                    bindings: ["alt+shift+p"]
+          - commands: ["resize --width +2%"]
+            bindings: ["l", "right"]
+
+          - commands: ["resize --height +2%"]
+            bindings: ["k", "up"]
+
+          - commands: ["resize --height -2%"]
+            bindings: ["j", "down"]
+
+          - commands: ["wm-disable-binding-mode --name resize"]
+            bindings: ["escape", "enter"]
+
+    # ------------------------
+    # PAUSE MODE
+    # ------------------------
+    - name: "pause"
+      keybindings:
+          - commands: ["wm-disable-binding-mode --name pause"]
+            bindings: ["alt+shift+p"]
+
+# ============================================================
+# KEYBINDINGS
+# ============================================================
 
 keybindings:
-        - commands: ["focus --direction left"]
-          bindings: ["alt+h", "alt+left"]
-        - commands: ["focus --direction right"]
-          bindings: ["alt+l", "alt+right"]
-        - commands: ["focus --direction up"]
-          bindings: ["alt+k", "alt+up"]
-        - commands: ["focus --direction down"]
-          bindings: ["alt+j", "alt+down"]
+    # ------------------------------------------------------------
+    # WINDOW FOCUS (VIM STYLE)
+    # ------------------------------------------------------------
 
-        - commands: ["move --direction left"]
-          bindings: ["alt+shift+h", "alt+shift+left"]
-        - commands: ["move --direction right"]
-          bindings: ["alt+shift+l", "alt+shift+right"]
-        - commands: ["move --direction up"]
-          bindings: ["alt+shift+k", "alt+shift+up"]
-        - commands: ["move --direction down"]
-          bindings: ["alt+shift+j", "alt+shift+down"]
+    - commands: ["focus --direction left"]
+      bindings: ["alt+h", "alt+left"]
 
-        - commands: ["resize --width -2%"]
-          bindings: ["alt+u"]
-        - commands: ["resize --width +2%"]
-          bindings: ["alt+p"]
-        - commands: ["resize --height +2%"]
-          bindings: ["alt+o"]
-        - commands: ["resize --height -2%"]
-          bindings: ["alt+i"]
+    - commands: ["focus --direction right"]
+      bindings: ["alt+l", "alt+right"]
 
-        - commands: ["wm-enable-binding-mode --name resize"]
-          bindings: ["alt+r"]
+    - commands: ["focus --direction up"]
+      bindings: ["alt+k", "alt+up"]
 
-        - commands: ["wm-enable-binding-mode --name pause"]
-          bindings: ["alt+shift+p"]
+    - commands: ["focus --direction down"]
+      bindings: ["alt+j", "alt+down"]
 
-        - commands: ["wm-cycle-focus"]
-          bindings: ["alt+space"]
+    # ------------------------------------------------------------
+    # MOVE WINDOWS
+    # ------------------------------------------------------------
 
-        - commands: ["toggle-floating --centered"]
-          bindings: ["alt+shift+space"]
+    - commands: ["move --direction left"]
+      bindings: ["alt+shift+h", "alt+shift+left"]
 
-        - commands: ["toggle-tiling"]
-          bindings: ["alt+t"]
+    - commands: ["move --direction right"]
+      bindings: ["alt+shift+l", "alt+shift+right"]
 
-        - commands: ["toggle-fullscreen"]
-          bindings: ["alt+f"]
+    - commands: ["move --direction up"]
+      bindings: ["alt+shift+k", "alt+shift+up"]
 
-        - commands: ["close"]
-          bindings: ["alt+shift+q"]
+    - commands: ["move --direction down"]
+      bindings: ["alt+shift+j", "alt+shift+down"]
 
-        - commands: ["wm-exit"]
-          bindings: ["alt+shift+e"]
+    # ------------------------------------------------------------
+    # QUICK RESIZE
+    # ------------------------------------------------------------
 
-        - commands: ["wm-reload-config"]
-          bindings: ["alt+shift+r"]
+    - commands: ["resize --width -2%"]
+      bindings: ["alt+u"]
 
-        - commands: ["wm-redraw"]
-          bindings: ["alt+shift+w"]
+    - commands: ["resize --width +2%"]
+      bindings: ["alt+p"]
 
-        - commands: ["shell-exec wezterm-gui"]
-          bindings: ["alt+enter"]
+    - commands: ["resize --height +2%"]
+      bindings: ["alt+o"]
 
-        - commands: ["shell-exec msedge"]
-          bindings: ["alt+b"]
+    - commands: ["resize --height -2%"]
+      bindings: ["alt+i"]
 
-        - commands: ["shell-exec C://Users//ragha//AppData//Local//Voidstar//FilePilot//FPilot.exe"]
-          bindings: ["alt+e"]
+    # ------------------------------------------------------------
+    # MODE TOGGLES
+    # ------------------------------------------------------------
 
-        - commands: ["shell-exec C://Users//ragha//scoop//apps//obsidian//current//Obsidian.exe"]
-          bindings: ["alt+n"]
+    - commands: ["wm-enable-binding-mode --name resize"]
+      bindings: ["alt+r"]
 
-        - commands: ["shell-exec whatsapp:"]
-          bindings: ["alt+w"]
+    - commands: ["wm-enable-binding-mode --name pause"]
+      bindings: ["alt+shift+p"]
 
-        - commands: ["shell-exec wezterm-gui.exe start -- nvim"]
-          bindings: ["alt+v"]
+    # ------------------------------------------------------------
+    # WINDOW STATE
+    # ------------------------------------------------------------
 
-        - commands: ["shell-exec C://Users//ragha//Desktop//Helium.lnk"]
-          bindings: ["alt+c"]
+    - commands: ["toggle-floating --centered"]
+      bindings: ["alt+shift+space"]
 
-        - commands: ["focus --next-active-workspace"]
-          bindings: ["alt+s"]
+    - commands: ["toggle-tiling"]
+      bindings: ["alt+t"]
 
-        - commands: ["focus --prev-active-workspace"]
-          bindings: ["alt+a"]
+    - commands: ["toggle-fullscreen"]
+      bindings: ["alt+f"]
 
-        - commands: ["focus --recent-workspace"]
-          bindings: ["alt+d"]
+    # ------------------------------------------------------------
+    # WINDOW MANAGEMENT
+    # ------------------------------------------------------------
 
-        - commands: ["focus --workspace 1"]
-          bindings: ["alt+1"]
-        - commands: ["focus --workspace 2"]
-          bindings: ["alt+2"]
-        - commands: ["focus --workspace 3"]
-          bindings: ["alt+3"]
-        - commands: ["focus --workspace 4"]
-          bindings: ["alt+4"]
-        - commands: ["focus --workspace 5"]
-          bindings: ["alt+5"]
-        - commands: ["focus --workspace 6"]
-          bindings: ["alt+6"]
-        - commands: ["focus --workspace 7"]
-          bindings: ["alt+7"]
-        - commands: ["focus --workspace 8"]
-          bindings: ["alt+8"]
-        - commands: ["focus --workspace 9"]
-          bindings: ["alt+9"]
+    - commands: ["close"]
+      bindings: ["alt+shift+q"]
 
-        - commands: ["move-workspace --direction left"]
-          bindings: ["alt+shift+a"]
-        - commands: ["move-workspace --direction right"]
-          bindings: ["alt+shift+f"]
-        - commands: ["move-workspace --direction up"]
-          bindings: ["alt+shift+d"]
-        - commands: ["move-workspace --direction down"]
-          bindings: ["alt+shift+s"]
+    # ------------------------------------------------------------
+    # WM CONTROLS
+    # ------------------------------------------------------------
 
-        - commands: ["move --workspace 1", "focus --workspace 1"]
-          bindings: ["alt+shift+1"]
-        - commands: ["move --workspace 2", "focus --workspace 2"]
-          bindings: ["alt+shift+2"]
-        - commands: ["move --workspace 3", "focus --workspace 3"]
-          bindings: ["alt+shift+3"]
-        - commands: ["move --workspace 4", "focus --workspace 4"]
-          bindings: ["alt+shift+4"]
-        - commands: ["move --workspace 5", "focus --workspace 5"]
-          bindings: ["alt+shift+5"]
-        - commands: ["move --workspace 6", "focus --workspace 6"]
-          bindings: ["alt+shift+6"]
-        - commands: ["move --workspace 7", "focus --workspace 7"]
-          bindings: ["alt+shift+7"]
-        - commands: ["move --workspace 8", "focus --workspace 8"]
-          bindings: ["alt+shift+8"]
-        - commands: ["move --workspace 9", "focus --workspace 9"]
-          bindings: ["alt+shift+9"]
+    - commands: ["wm-exit"]
+      bindings: ["alt+shift+e"]
+
+    - commands: ["wm-reload-config"]
+      bindings: ["alt+shift+r"]
+
+    - commands: ["wm-redraw"]
+      bindings: ["alt+shift+w"]
+
+    # ------------------------------------------------------------
+    # APP LAUNCHERS
+    # ------------------------------------------------------------
+
+    - commands: ["shell-exec wezterm-gui"]
+      bindings: ["alt+enter"]
+
+    - commands: ["shell-exec fpilot"]
+      bindings: ["alt+e"]
+
+    # - commands: ["shell-exec C://Users//ragha//scoop//apps//obsidian//current//Obsidian.exe"]
+      # bindings: ["alt+n"]
+
+    - commands: ["shell-exec whatsapp:"]
+      bindings: ["alt+w"]
+
+    - commands: ["shell-exec wezterm-gui.exe start -- nvim"]
+      bindings: ["alt+v"]
+
+    - commands: ["shell-exec wezterm-gui.exe start -- yazi"]
+      bindings: ["alt+shift+enter"]
+
+    - commands: ["shell-exec wezterm-gui.exe start -- btop"]
+      bindings: ["alt+b"]
+
+    - commands: ["shell-exec C://Users//ragha//Desktop//Helium.lnk"]
+      bindings: ["alt+c"]
+
+    - commands: ["shell-exec C://Users//ragha//Desktop//TickTick.lnk"]
+      bindings: ["alt+shift+t"]
+
+    - commands: ["shell-exec chatgpt:"]
+      bindings: ["alt+shift+c"]
+
+    - commands: ["shell-exec wscript.exe C:/Users/ragha/.glzr/glazewm/awake/awake.vbs"]
+      bindings: ["alt+shift+h"]
+
+    # ------------------------------------------------------------
+    # WORKSPACE NAVIGATION
+    # ------------------------------------------------------------
+
+    - commands: ["focus --next-active-workspace"]
+      bindings: ["alt+s"]
+
+    - commands: ["focus --prev-active-workspace"]
+      bindings: ["alt+a"]
+
+    - commands: ["focus --recent-workspace"]
+      bindings: ["alt+d"]
+
+    # ------------------------------------------------------------
+    # DIRECT WORKSPACE SWITCHING
+    # ------------------------------------------------------------
+
+    - commands: ["focus --workspace 1"]
+      bindings: ["alt+1"]
+
+    - commands: ["focus --workspace 2"]
+      bindings: ["alt+2"]
+
+    - commands: ["focus --workspace 3"]
+      bindings: ["alt+3"]
+
+    - commands: ["focus --workspace 4"]
+      bindings: ["alt+4"]
+
+    - commands: ["focus --workspace 5"]
+      bindings: ["alt+5"]
+
+    - commands: ["focus --workspace 6"]
+      bindings: ["alt+6"]
+
+    - commands: ["focus --workspace 7"]
+      bindings: ["alt+7"]
+
+    - commands: ["focus --workspace 8"]
+      bindings: ["alt+8"]
+
+    - commands: ["focus --workspace 9"]
+      bindings: ["alt+9"]
+
+    # ------------------------------------------------------------
+    # MOVE WORKSPACES
+    # ------------------------------------------------------------
+
+    - commands: ["move-workspace --direction left"]
+      bindings: ["alt+shift+a"]
+
+    - commands: ["move-workspace --direction right"]
+      bindings: ["alt+shift+f"]
+
+    - commands: ["move-workspace --direction up"]
+      bindings: ["alt+shift+d"]
+
+    - commands: ["move-workspace --direction down"]
+      bindings: ["alt+shift+s"]
+
+    # ------------------------------------------------------------
+    # MOVE WINDOW TO WORKSPACE
+    # ------------------------------------------------------------
+
+    - commands: ["move --workspace 1", "focus --workspace 1"]
+      bindings: ["alt+shift+1"]
+
+    - commands: ["move --workspace 2", "focus --workspace 2"]
+      bindings: ["alt+shift+2"]
+
+    - commands: ["move --workspace 3", "focus --workspace 3"]
+      bindings: ["alt+shift+3"]
+
+    - commands: ["move --workspace 4", "focus --workspace 4"]
+      bindings: ["alt+shift+4"]
+
+    - commands: ["move --workspace 5", "focus --workspace 5"]
+      bindings: ["alt+shift+5"]
+
+    - commands: ["move --workspace 6", "focus --workspace 6"]
+      bindings: ["alt+shift+6"]
+
+    - commands: ["move --workspace 7", "focus --workspace 7"]
+      bindings: ["alt+shift+7"]
+
+    - commands: ["move --workspace 8", "focus --workspace 8"]
+      bindings: ["alt+shift+8"]
+
+    - commands: ["move --workspace 9", "focus --workspace 9"]
+      bindings: ["alt+shift+9"]

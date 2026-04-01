@@ -30,7 +30,7 @@ vim.opt.cursorline = true
 vim.opt.fillchars = { eob = ' ' }
 vim.opt.foldcolumn = '0'
 vim.opt.hls = false
-vim.opt.lazyredraw = true
+-- vim.opt.lazyredraw = true
 vim.opt.numberwidth = 4
 vim.opt.shiftwidth = 4
 vim.opt.shortmess:append('I')
