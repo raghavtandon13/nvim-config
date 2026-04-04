@@ -10,7 +10,7 @@ return {
                     cpp = { 'clang-format' },
                     css = { 'prettierd' },
                     go = { 'gofmt' },
-                    html = { 'prettierd' },
+                    html = { 'biome' },
                     javascript = { 'biome' },
                     javascriptreact = { 'biome' },
                     json = { 'biome' },
