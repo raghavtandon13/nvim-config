@@ -42,7 +42,7 @@ config.line_height = 1.4
 config.show_new_tab_button_in_tab_bar = false
 config.tab_max_width = 24
 config.use_fancy_tab_bar = false
-config.window_background_opacity = 0.98
+config.window_background_opacity = 0.999
 -- config.win32_system_backdrop = "Mica"
 config.window_decorations = "RESIZE"
 config.window_padding = { left = 4, right = 0, top = "30", bottom = 0 }
