@@ -1,0 +1,6 @@
+require("core.globals")
+require("core.options")
+require("core.pack").setup()
+require("core.keymaps")
+require("core.autocmds")
+require("core.highlights")
