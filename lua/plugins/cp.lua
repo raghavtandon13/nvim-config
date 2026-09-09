@@ -5,6 +5,10 @@ return {
             'nvim-lua/plenary.nvim',
             'MunifTanjim/nui.nvim',
         },
-        opts = { storage = { home = 'D:/Code/personal/lc' } },
+        opts = {
+            storage = {
+                home = '~/Code/crap/lc',
+            },
+        },
     },
 }

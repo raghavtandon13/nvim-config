@@ -1,146 +1,442 @@
----@diagnostic disable: missing-fields
-
 return {
-
-    --[[ ENABLED PLUGINS ]]
-
+    {
+        'ice345/markdown-table-wrap.nvim',
+        ft = {
+            'markdown',
+            'quarto',
+            'rmd',
+        },
+        opts = {},
+    },
+    {
+        'r4ppz/lspeek.nvim',
+        opts = {
+            select_first = false,
+            stack_limit = 5,
+            window = {
+                width = 70,
+                border = 'single',
+                height = 15,
+            },
+            keymaps = {
+                vsplit = 'v',
+                tab = 't',
+                enter = '<CR>',
+                close = 'q',
+                split = 's',
+            },
+        },
+        keys = {
+            {
+                'gD',
+                function() require('lspeek').peek_definition() end,
+                desc = 'Peek Definition (lspeek)',
+            },
+            {
+                'gT',
+                function() require('lspeek').peek_type_definition() end,
+                desc = 'Peek Type Definition (lspeek)',
+            },
+        },
+    },
+    {
+        'arminveres/md-pdf.nvim',
+        branch = 'main',
+        lazy = true,
+        keys = {
+            {
+                '<leader>,',
+                function() require('md-pdf').convert_md_to_pdf() end,
+                desc = 'Markdown preview',
+            },
+        },
+        opts = {},
+    },
+    {
+        'iamcco/markdown-preview.nvim',
+        build = 'cd app && yarn install',
+        cmd = {
+            'MarkdownPreviewToggle',
+            'MarkdownPreview',
+            'MarkdownPreviewStop',
+        },
+        init = function()
+            vim.g.mkdp_filetypes = {
+                'markdown',
+            }
+        end,
+        ft = {
+            'markdown',
+        },
+    },
+    {
+        'mikesmithgh/kitty-scrollback.nvim',
+        lazy = true,
+        enabled = true,
+        cmd = {
+            'KittyScrollbackGenerateKittens',
+            'KittyScrollbackCheckHealth',
+            'KittyScrollbackGenerateCommandLineEditing',
+        },
+        event = {
+            'User KittyScrollbackLaunch',
+        },
+        config = function() require('kitty-scrollback').setup() end,
+    },
+    {
+        'swaits/tiny-mkpath.nvim',
+        opts = {},
+    },
+    {
+        'swaits/tiny-spark.nvim',
+        otps = {},
+    },
     {
         'cameron-wags/rainbow_csv.nvim',
         config = true,
-        ft = { 'csv', 'tsv', 'csv_semicolon', 'csv_whitespace', 'csv_pipe', 'rfc_csv', 'rfc_semicolon' },
-        cmd = { 'RainbowDelim', 'RainbowDelimSimple', 'RainbowDelimQuoted', 'RainbowMultiDelim' },
+        ft = {
+            'csv',
+            'tsv',
+            'csv_semicolon',
+            'csv_whitespace',
+            'csv_pipe',
+            'rfc_csv',
+            'rfc_semicolon',
+        },
+        cmd = {
+            'RainbowDelim',
+            'RainbowDelimSimple',
+            'RainbowDelimQuoted',
+            'RainbowMultiDelim',
+        },
     },
     {
         'catgoose/nvim-colorizer.lua',
         event = 'BufReadPre',
         opts = {
-            filetypes = { '*', cmp_docs = { always_update = true } },
+            filetypes = {
+                '*',
+                cmp_docs = {
+                    always_update = true,
+                },
+            },
             user_default_options = {
-                names = true,
-                tailwind = 'both',
-                tailwind_opts = { update_names = true },
                 mode = 'virtualtext',
+                names = true,
                 virtualtext_inline = 'before',
+                tailwind = 'both',
+                tailwind_opts = {
+                    update_names = true,
+                },
             },
         },
     },
-    { 'echasnovski/mini.misc', version = '*', opts = {} },
+    {
+        'echasnovski/mini.misc',
+        version = '*',
+        opts = {},
+    },
     {
         'echasnovski/mini.move',
-        event = 'VeryLazy',
         version = '*',
+        event = 'VeryLazy',
         opts = {
             mappings = {
-                left = '<C-M-left>',
                 right = '<C-M-right>',
+                left = '<C-M-left>',
+                line_up = '<C-M-up>',
                 down = '<C-M-down>',
                 up = '<C-M-up>',
-                line_left = '<C-M-left>',
-                line_right = '<C-M-right>',
                 line_down = '<C-M-down>',
-                line_up = '<C-M-up>',
+                line_right = '<C-M-right>',
+                line_left = '<C-M-left>',
             },
         },
     },
-    { 'echasnovski/mini.pairs', event = 'VeryLazy', version = '*', opts = {} },
-    { 'echasnovski/mini.surround', event = 'VeryLazy', version = '*', opts = {} },
-    -- { 'esmuellert/vscode-diff.nvim', cmd = { 'CodeDiff' }, dependencies = { 'MunifTanjim/nui.nvim' } },
+    {
+        'echasnovski/mini.pairs',
+        version = '*',
+        event = 'VeryLazy',
+        opts = {},
+    },
+    {
+        'echasnovski/mini.surround',
+        version = '*',
+        event = 'VeryLazy',
+        opts = {},
+    },
     {
         'folke/flash.nvim',
         event = 'VeryLazy',
         opts = {},
-        keys = { { 'x', mode = { 'n', 'x', 'o' }, function() require('flash').jump() end, desc = 'flash' } },
+        keys = {
+            {
+                'x',
+                mode = {
+                    'n',
+                    'x',
+                    'o',
+                },
+                function() require('flash').jump() end,
+                desc = 'flash',
+            },
+        },
     },
     {
         'folke/noice.nvim',
         event = 'VeryLazy',
-        dependencies = { 'MunifTanjim/nui.nvim' },
+        dependencies = {
+            'MunifTanjim/nui.nvim',
+        },
         opts = {
-            cmdline = { enabled = true, view = 'cmdline' },
+            cmdline = {
+                enabled = true,
+                view = 'cmdline',
+            },
             routes = {
-                { filter = { event = 'notify', find = 'No information available' }, opts = { skip = true } },
-                { filter = { event = 'notify', find = 'Config Change Detected' }, opts = { skip = true } },
-                { filter = { event = 'notify', find = 'There were issues reported' }, opts = { skip = true } },
-                { filter = { event = 'notify', find = 'Client stylua quit' }, opts = { skip = true } },
-                { filter = { event = 'notify', find = 'Client biome quit' }, opts = { skip = true } },
-                { filter = { event = 'msg_show', any = { { find = 'fewer lines' } } }, opts = { skip = true } },
-                { filter = { event = 'msg_show', any = { { find = 'is deprecated' } } }, opts = { skip = true } },
-                { filter = { event = 'msg_show', any = { { find = '[supermaven-nvim]' } } }, opts = { skip = true } },
                 {
-                    filter = { event = 'msg_show', any = { { find = '^[^-]+-query-20[^-]+$' } } },
-                    opts = { skip = true },
+                    filter = {
+                        event = 'notify',
+                        find = 'No information available',
+                    },
+                    opts = {
+                        skip = true,
+                    },
+                },
+                {
+                    filter = {
+                        event = 'notify',
+                        find = 'Config Change Detected',
+                    },
+                    opts = {
+                        skip = true,
+                    },
+                },
+                {
+                    filter = {
+                        event = 'notify',
+                        find = 'There were issues reported',
+                    },
+                    opts = {
+                        skip = true,
+                    },
+                },
+                {
+                    filter = {
+                        event = 'notify',
+                        find = 'Client stylua quit',
+                    },
+                    opts = {
+                        skip = true,
+                    },
+                },
+                {
+                    filter = {
+                        event = 'notify',
+                        find = 'Client biome quit',
+                    },
+                    opts = {
+                        skip = true,
+                    },
+                },
+                {
+                    filter = {
+                        event = 'msg_show',
+                        any = {
+                            {
+                                find = 'fewer lines',
+                            },
+                        },
+                    },
+                    opts = {
+                        skip = true,
+                    },
+                },
+                {
+                    filter = {
+                        event = 'msg_show',
+                        any = {
+                            {
+                                find = 'is deprecated',
+                            },
+                        },
+                    },
+                    opts = {
+                        skip = true,
+                    },
+                },
+                {
+                    filter = {
+                        event = 'msg_show',
+                        any = {
+                            {
+                                find = '[supermaven-nvim]',
+                            },
+                        },
+                    },
+                    opts = {
+                        skip = true,
+                    },
+                },
+                {
+                    filter = {
+                        event = 'error',
+                        find = 'Query error',
+                    },
+                    opts = {
+                        skip = true,
+                    },
+                },
+                {
+                    filter = {
+                        event = 'msg_show',
+                        any = {
+                            {
+                                find = '^[^-]+-query-20[^-]+$',
+                            },
+                        },
+                    },
+                    opts = {
+                        skip = true,
+                    },
                 },
             },
             lsp = {
-                progress = { enabled = false },
+                progress = {
+                    enabled = false,
+                },
                 override = {
+                    ['cmp.entry.get_documentation'] = true,
                     ['vim.lsp.util.convert_input_to_markdown_lines'] = true,
                     ['vim.lsp.util.stylize_markdown'] = true,
-                    ['cmp.entry.get_documentation'] = true,
                 },
             },
-            presets = { long_message_to_split = true, inc_rename = true, lsp_doc_border = true },
+            presets = {
+                lsp_doc_border = true,
+                long_message_to_split = true,
+                inc_rename = true,
+            },
             views = {
                 mini = {
-                    border = { style = 'rounded' },
-                    win_options = { winblend = 0, winhighlight = { FloatBorder = 'Blue' } },
-                    position = { row = -2 },
+                    border = {
+                        style = 'rounded',
+                    },
+                    win_options = {
+                        winblend = 0,
+                        winhighlight = {
+                            FloatBorder = 'Blue',
+                        },
+                    },
+                    position = {
+                        row = -2,
+                    },
                 },
             },
         },
     },
     {
         'folke/snacks.nvim',
-        priority = 1000,
         event = 'VeryLazy',
+        priority = 1000,
         opts = {
-            bigfile = { enabled = true },
-            input = { enabled = true },
-            indent = { enabled = true, scope = { enabled = false } },
-            notifier = { enabled = false },
-            quickfile = { enabled = true },
-            terminal = { enabled = false },
+            bigfile = {
+                enabled = true,
+            },
+            input = {
+                enabled = true,
+            },
+            image = {
+                enabled = true,
+            },
+            indent = {
+                enabled = true,
+                scope = {
+                    enabled = false,
+                },
+            },
+            notifier = {
+                enabled = false,
+            },
+            quickfile = {
+                enabled = true,
+            },
+            terminal = {
+                enabled = false,
+            },
             dashboard = {
                 preset = {
                     keys = {
-                        { icon = ' ', key = 't', desc = 'TODOs', action = ':Todo' },
+                        {
+                            icon = ' ',
+                            action = ':Todo',
+                            desc = 'TODOs',
+                            key = 't',
+                        },
                         {
                             icon = ' ',
-                            key = 'f',
-                            desc = 'Find File',
                             action = ":lua Snacks.dashboard.pick('files')",
+                            desc = 'Find File',
+                            key = 'f',
                         },
-                        { icon = ' ', key = 'n', desc = 'New File', action = ':ene | startinsert' },
+                        {
+                            icon = ' ',
+                            action = ':ene | startinsert',
+                            desc = 'New File',
+                            key = 'n',
+                        },
                         {
                             icon = ' ',
-                            key = 'g',
-                            desc = 'Find Text',
                             action = ":lua Snacks.dashboard.pick('live_grep')",
+                            desc = 'Find Text',
+                            key = 'g',
                         },
                         {
                             icon = ' ',
-                            key = 'r',
-                            desc = 'Recent Files',
                             action = ":lua Snacks.dashboard.pick('oldfiles')",
+                            desc = 'Recent Files',
+                            key = 'r',
                         },
                         {
                             icon = ' ',
-                            key = 'c',
-                            desc = 'Config',
                             action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})",
+                            desc = 'Config',
+                            key = 'c',
                         },
-                        { icon = ' ', key = 's', desc = 'Restore Session', section = 'session' },
                         {
-                            icon = '󰒲 ',
+                            icon = ' ',
+                            section = 'session',
+                            desc = 'Restore Session',
+                            key = 's',
+                        },
+                        {
                             key = 'L',
-                            desc = 'Lazy',
+                            icon = '󰒲 ',
                             action = ':Lazy',
+                            desc = 'Lazy',
                             enabled = package.loaded.lazy ~= nil,
                         },
-                        { icon = ' ', key = 'q', desc = 'Quit', action = ':qa' },
+                        {
+                            icon = ' ',
+                            action = ':qa',
+                            desc = 'Quit',
+                            key = 'q',
+                        },
                     },
                 },
-                sections = { { pane = 1, { section = 'header', gap = 0, padding = 1 }, { section = 'keys', gap = 0 } } },
+                sections = {
+                    {
+                        {
+                            gap = 0,
+                            padding = 1,
+                            section = 'header',
+                        },
+                        {
+                            gap = 0,
+                            section = 'keys',
+                        },
+                        pane = 1,
+                    },
+                },
             },
             picker = {
                 layout = 'custom',
@@ -148,20 +444,32 @@ return {
                     custom = {
                         preview = 'main',
                         layout = {
-                            box = 'vertical',
-                            backdrop = false,
+                            {
+                                win = 'input',
+                                border = 'bottom',
+                                height = 1,
+                            },
+                            {
+                                {
+                                    win = 'list',
+                                    border = 'none',
+                                },
+                                {
+                                    win = 'preview',
+                                    title = '{preview}',
+                                    width = 0.6,
+                                    border = 'left',
+                                },
+                                box = 'horizontal',
+                            },
                             width = 0,
-                            height = 0.4,
-                            position = 'bottom',
-                            border = 'none',
                             title = ' {title} {live} {flags}',
                             title_pos = 'left',
-                            { win = 'input', height = 1, border = 'bottom' },
-                            {
-                                box = 'horizontal',
-                                { win = 'list', border = 'none' },
-                                { win = 'preview', title = '{preview}', width = 0.6, border = 'left' },
-                            },
+                            backdrop = false,
+                            position = 'bottom',
+                            border = 'none',
+                            height = 0.4,
+                            box = 'vertical',
                         },
                     },
                 },
@@ -169,21 +477,48 @@ return {
                     toggle_live_case_sens = function(picker)
                         picker.opts.args = picker.opts.args or {}
                         picker.case_sens = picker.case_sens == nil and true or picker.case_sens
+
                         if picker.case_sens then
-                            picker.opts.args = { '--case-sensetive' }
+                            picker.opts.args = {
+                                '--case-sensetive',
+                            }
                         else
-                            picker.opts.args = { '--ignore-case' }
+                            picker.opts.args = {
+                                '--ignore-case',
+                            }
                         end
+
                         picker.case_sens = not picker.case_sens
-                        picker:find({ refresh = true })
+
+                        picker:find({
+                            refresh = true,
+                        })
                     end,
                 },
                 win = {
                     input = {
                         keys = {
-                            ['<F1>'] = { 'toggle_live_case_sens', mode = { 'i', 'n' } },
-                            ['<C-x>'] = { 'edit_vsplit', mode = { 'i', 'n' } },
-                            ['<C-d>'] = { 'bufdelete', mode = { 'i', 'n' } },
+                            ['<F1>'] = {
+                                'toggle_live_case_sens',
+                                mode = {
+                                    'i',
+                                    'n',
+                                },
+                            },
+                            ['<C-x>'] = {
+                                'edit_vsplit',
+                                mode = {
+                                    'i',
+                                    'n',
+                                },
+                            },
+                            ['<C-d>'] = {
+                                'bufdelete',
+                                mode = {
+                                    'i',
+                                    'n',
+                                },
+                            },
                         },
                     },
                 },
@@ -191,64 +526,155 @@ return {
         },
     },
     {
-        'folke/todo-comments.nvim',
-        event = 'VeryLazy',
-        ft = { 'markdown', 'lua', 'typescript', 'javascript' },
-        dependencies = { 'nvim-lua/plenary.nvim' },
-        opts = { signs = true, keywords = { NOTE = { icon = ' ', color = 'hint', alt = { 'todo' } } } },
+        'so1ve/snacks-fff.nvim',
+        dependencies = {
+            'folke/snacks.nvim',
+            {
+                'dmtrKovalenko/fff.nvim',
+                build = function() require('fff.download').download_or_build_binary() end,
+            },
+        },
     },
-    { 'folke/ts-comments.nvim', opts = {}, enabled = vim.fn.has('nvim-0.10.0') == 1 },
     {
-        'hat0uma/csvview.nvim',
-        ft = { 'csv', 'tsv', 'csv_semicolon', 'csv_whitespace', 'csv_pipe', 'rfc_csv', 'rfc_semicolon' },
+        'pablopunk/pi.nvim',
         config = function()
-            require('csvview').setup({ view = { display_mode = 'border' } })
-            vim.cmd([[ CsvViewEnable ]])
+            require('pi').setup({
+                provider = 'opencode',
+                model = 'big-pickle',
+            })
         end,
     },
-    -- { 'https://gitlab.com/HiPhish/rainbow-delimiters.nvim', config = function() end },
-    { 'iamyoki/buffer-reopen.nvim', opts = {} },
+    {
+        'folke/todo-comments.nvim',
+        event = 'VeryLazy',
+        ft = {
+            'markdown',
+            'lua',
+            'typescript',
+            'javascript',
+        },
+        dependencies = {
+            'nvim-lua/plenary.nvim',
+        },
+        opts = {
+            signs = true,
+            keywords = {
+                NOTE = {
+                    icon = ' ',
+                    color = 'hint',
+                    alt = {
+                        'todo',
+                    },
+                },
+            },
+        },
+    },
+    {
+        'folke/ts-comments.nvim',
+        event = 'VeryLazy',
+        opts = {
+            lang = {
+                tsx = {
+                    jsx_self_closing_element = '{/* %s */}',
+                },
+            },
+        },
+        enabled = vim.fn.has('nvim-0.10.0') == 1,
+    },
+    {
+        'hat0uma/csvview.nvim',
+        ft = {
+            'csv',
+            'tsv',
+            'csv_semicolon',
+            'csv_whitespace',
+            'csv_pipe',
+            'rfc_csv',
+            'rfc_semicolon',
+        },
+        config = function()
+            require('csvview').setup({
+                view = {
+                    display_mode = 'border',
+                },
+            })
+            vim.cmd(' CsvViewEnable ')
+        end,
+    },
+    {
+        'iamyoki/buffer-reopen.nvim',
+        opts = {},
+    },
     {
         'kevinhwang91/nvim-ufo',
         event = 'BufRead',
-        dependencies = { 'kevinhwang91/promise-async' },
+        dependencies = {
+            'kevinhwang91/promise-async',
+        },
         config = function()
-            local handler = function(virtText, lnum, endLnum, width, truncate)
+            local function handler(virtText, lnum, endLnum, width, truncate)
                 local newVirtText = {}
                 local suffix = (' 󰁂 %d '):format(endLnum - lnum)
                 local sufWidth = vim.fn.strdisplaywidth(suffix)
                 local targetWidth = width - sufWidth
                 local curWidth = 0
+
                 for _, chunk in ipairs(virtText) do
                     local chunkText = chunk[1]
                     local chunkWidth = vim.fn.strdisplaywidth(chunkText)
+
                     if targetWidth > curWidth + chunkWidth then
                         table.insert(newVirtText, chunk)
                     else
                         chunkText = truncate(chunkText, targetWidth - curWidth)
+
                         local hlGroup = chunk[2]
-                        table.insert(newVirtText, { chunkText, hlGroup })
+
+                        table.insert(newVirtText, {
+                            chunkText,
+                            hlGroup,
+                        })
+
                         chunkWidth = vim.fn.strdisplaywidth(chunkText)
-                        if curWidth + chunkWidth < targetWidth then
+
+                        if targetWidth > curWidth + chunkWidth then
                             suffix = suffix .. (' '):rep(targetWidth - curWidth - chunkWidth)
                         end
+
                         break
                     end
+
                     curWidth = curWidth + chunkWidth
                 end
-                table.insert(newVirtText, { suffix, 'MoreMsg' })
+
+                table.insert(newVirtText, {
+                    suffix,
+                    'MoreMsg',
+                })
+
                 return newVirtText
             end
-            require('ufo').setup({ fold_virt_text_handler = handler })
+
+            require('ufo').setup({
+                fold_virt_text_handler = handler,
+            })
         end,
     },
     {
         'kosayoda/nvim-lightbulb',
         config = function()
             require('nvim-lightbulb').setup({
-                sign = { enabled = false },
-                status_text = { enabled = true, text = '󱐋', text_unavailable = '' },
-                autocmd = { enabled = true },
+                sign = {
+                    enabled = false,
+                },
+                status_text = {
+                    text_unavailable = '',
+                    enabled = true,
+                    text = '󱐋',
+                },
+                autocmd = {
+                    enabled = true,
+                },
             })
         end,
     },
@@ -267,7 +693,7 @@ return {
                 '∙●∙',
             },
             client_format = function(client_name, spinner, series_messages)
-                return #series_messages > 0 and ('[' .. client_name .. '] ' .. spinner) or nil
+                return #series_messages > 0 and '[' .. client_name .. '] ' .. spinner or nil
             end,
             format = function(messages)
                 if #messages > 0 then
@@ -278,26 +704,36 @@ return {
             end,
         },
     },
-    { 'mg979/vim-visual-multi', branch = 'master', event = 'VeryLazy' },
-    -- {
-    --     'micahkepe/todo.nvim',
-    --     cmd = 'Todo',
-    --     opts = { border = 'rounded', todo_file = 'D:/Notes/TODO.md', todo_title = 'TODOs' },
-    -- },
-    { 'mrjones2014/smart-splits.nvim', opts = {} },
-    { 'nvim-tree/nvim-web-devicons', opts = {} },
+    {
+        'mg979/vim-visual-multi',
+        branch = 'master',
+        event = 'VeryLazy',
+    },
+    {
+        'mrjones2014/smart-splits.nvim',
+        opts = {},
+    },
+    {
+        'nvim-tree/nvim-web-devicons',
+        opts = {},
+    },
     {
         'OXY2DEV/markview.nvim',
-	enabled = false,
-        filetype = { 'markdown', 'markdown_inline', 'Avante', 'codecompanion' },
+        enabled = true,
+        filetype = {
+            'markdown',
+            'markdown_inline',
+            'Avante',
+            'codecompanion',
+        },
         config = function()
             local function heading(level)
                 return {
-                    style = 'label',
-                    sign = '',
-                    sign_hl = 'MarkviewHeading' .. level .. 'Sign',
                     padding_left = ' ',
+                    sign = '',
+                    style = 'label',
                     padding_right = ' ',
+                    sign_hl = 'MarkviewHeading' .. level .. 'Sign',
                     icon = string.rep('#', level) .. ' ',
                     hl = 'MarkviewHeading' .. level,
                 }
@@ -318,9 +754,9 @@ return {
                     parts = {
                         {
                             type = 'repeating',
-                            repeat_amount = function() return vim.o.columns end,
-                            text = '─',
                             hl = 'Comment',
+                            text = '─',
+                            repeat_amount = function() return vim.o.columns end,
                         },
                     },
                 },
@@ -332,7 +768,9 @@ return {
                     check_rtp_message = false,
                 },
                 markdown = {
-                    code_blocks = { sign = false },
+                    code_blocks = {
+                        sign = false,
+                    },
                     horizontal_rules = hr.thin,
                     headings = glow,
                 },
@@ -340,100 +778,234 @@ return {
         end,
     },
     {
+        'gunasekar/markview-smart-tables.nvim',
+        dependencies = {
+            'OXY2DEV/markview.nvim',
+        },
+        opts = {
+            wrap_minwidth = 5,
+            wrap_width = 0.9,
+        },
+    },
+    {
         'rachartier/tiny-inline-diagnostic.nvim',
-        event = 'VimEnter',
         priority = 1000,
+        event = 'VimEnter',
         config = function()
             require('tiny-inline-diagnostic').setup({
                 preset = 'modern',
-                transparent_bg = false,
                 transparent_cursorline = true,
+                transparent_bg = false,
                 options = {
-                    overflow = { mode = 'wrap', padding = 10 },
-                    break_line = { enabled = true, after = 30 },
-                    multilines = { enabled = true, always_show = true },
                     show_all_diags_on_cursorline = true,
-                    show_source = { enabled = true },
+                    overflow = {
+                        padding = 10,
+                        mode = 'wrap',
+                    },
+                    break_line = {
+                        enabled = true,
+                        after = 30,
+                    },
+                    multilines = {
+                        enabled = true,
+                        always_show = true,
+                    },
+                    show_source = {
+                        enabled = true,
+                    },
                 },
             })
-            vim.diagnostic.config({ virtual_text = false })
+            vim.diagnostic.config({
+                virtual_text = false,
+            })
         end,
     },
     {
         'saecki/crates.nvim',
         tag = 'stable',
-        event = { 'BufRead Cargo.toml' },
+        event = {
+            'BufRead Cargo.toml',
+        },
         config = function()
             require('crates').setup({})
-            vim.keymap.set('n', '<leader>cr', ':Crates show_popup<CR>', { desc = 'Rust Crates Popup' })
+            vim.keymap.set('n', '<leader>cr', ':Crates show_popup<CR>', {
+                desc = 'Rust Crates Popup',
+            })
         end,
     },
-    { 'smjonas/inc-rename.nvim', config = function() require('inc_rename').setup({}) end },
+    {
+        'smjonas/inc-rename.nvim',
+        config = function() require('inc_rename').setup({}) end,
+    },
     {
         'stevearc/oil.nvim',
-        opts = {
-            keymaps = { ['q'] = { 'actions.close', mode = 'n' } },
-            float = { padding = 2, max_width = 0.4, max_height = 0.8, border = 'rounded' },
-        },
-        dependencies = { 'nvim-tree/nvim-web-devicons' },
         lazy = false,
+        opts = {
+            keymaps = {
+                q = {
+                    'actions.close',
+                    mode = 'n',
+                },
+            },
+            float = {
+                max_height = 0.8,
+                border = 'rounded',
+                padding = 2,
+                max_width = 0.4,
+            },
+        },
+        dependencies = {
+            'nvim-tree/nvim-web-devicons',
+        },
     },
-    { 'supermaven-inc/supermaven-nvim', event = 'InsertEnter', opts = {} },
+    {
+        'supermaven-inc/supermaven-nvim',
+        event = 'InsertEnter',
+        opts = {},
+    },
     {
         'TimUntersberger/neogit',
         cmd = 'Neogit',
-        dependencies = { 'sindrets/diffview.nvim' },
+        dependencies = {
+            'sindrets/diffview.nvim',
+        },
         opts = {
             kind = 'vsplit',
-            signs = { section = { '', '' }, item = { '', '' }, hunk = { '', '' } },
-            integrations = { snacks = true },
-            mappings = { commit_editor = { ['<c-p>'] = 'PrevMessage', ['<c-n>'] = 'NextMessage' } },
+            signs = {
+                section = {
+                    '',
+                    '',
+                },
+                item = {
+                    '',
+                    '',
+                },
+                hunk = {
+                    '',
+                    '',
+                },
+            },
+            integrations = {
+                snacks = true,
+            },
+            mappings = {
+                commit_editor = {
+                    ['<c-p>'] = 'PrevMessage',
+                    ['<c-n>'] = 'NextMessage',
+                },
+            },
         },
     },
     {
         'tzachar/highlight-undo.nvim',
         event = 'VeryLazy',
         opts = {
-            undo = { hlgroup = 'HighlightUndo', mode = 'n', lhs = 'u', map = 'undo' },
-            redo = { hlgroup = 'HighlightRedo', mode = 'n', lhs = '<C-r>', map = 'redo' },
+            undo = {
+                mode = 'n',
+                map = 'undo',
+                lhs = 'u',
+                hlgroup = 'HighlightUndo',
+            },
+            redo = {
+                mode = 'n',
+                map = 'redo',
+                lhs = '<C-r>',
+                hlgroup = 'HighlightRedo',
+            },
         },
     },
-    { 'Wansmer/treesj', keys = { '<leader>m' }, event = 'BufRead', opts = { max_join_length = 20201120 } },
-
-    --[[ DISABLED PLUGINS ]]
+    {
+        'Wansmer/treesj',
+        event = 'BufRead',
+        keys = {
+            '<leader>m',
+        },
+        opts = {
+            max_join_length = 20201120,
+        },
+    },
     {
         'arsham/listish.nvim',
         enabled = false,
-        dependencies = { 'arsham/arshlib.nvim', 'nvim-treesitter/nvim-treesitter-textobjects' },
-        config = { signs = { qflist = '' }, extmarks = { qflist_text = 'Quickfix' } },
-        keys = { '<leader>qq' },
-        ft = { 'qf' },
+        dependencies = {
+            'arsham/arshlib.nvim',
+            'nvim-treesitter/nvim-treesitter-textobjects',
+        },
+        config = {
+            signs = {
+                qflist = '',
+            },
+            extmarks = {
+                qflist_text = 'Quickfix',
+            },
+        },
+        keys = {
+            '<leader>qq',
+        },
+        ft = {
+            'qf',
+        },
     },
     {
         'echasnovski/mini.indentscope',
-        enabled = false,
         version = '*',
+        enabled = false,
         config = function()
             require('mini.indentscope').setup({
                 symbol = '|',
-                draw = { animation = require('mini.indentscope').gen_animation.none() },
+                draw = {
+                    animation = require('mini.indentscope').gen_animation.none(),
+                },
             })
         end,
     },
-    { 'folke/trouble.nvim', enabled = false, opts = { pinned = true, focus = true } },
+    {
+        'folke/trouble.nvim',
+        enabled = false,
+        opts = {
+            focus = true,
+            pinned = true,
+        },
+    },
     {
         'lukas-reineke/indent-blankline.nvim',
-        enabled = false,
         main = 'ibl',
-        opts = {
-            scope = { enabled = false },
-            exclude = { filetypes = { 'text', 'markdown', 'yaml' } },
-            indent = { char = '│' },
-        },
+        enabled = false,
         event = 'BufReadPre',
+        opts = {
+            scope = {
+                enabled = false,
+            },
+            exclude = {
+                filetypes = {
+                    'text',
+                    'markdown',
+                    'yaml',
+                },
+            },
+            indent = {
+                char = '│',
+            },
+        },
     },
-    { 'mbbill/undotree', enabled = false },
-    { 'MysticalDevil/inlay-hints.nvim', enabled = false, event = 'LspAttach', opts = { autocmd = { enable = false } } },
-    { 'numToStr/Comment.nvim', enabled = false, opts = {}, event = 'BufReadPre' },
-    { 'ThePrimeagen/git-worktree.nvim', enabled = false, event = 'VeryLazy', opts = {} },
+    {
+        'mbbill/undotree',
+        enabled = false,
+    },
+    {
+        'MysticalDevil/inlay-hints.nvim',
+        event = 'LspAttach',
+        enabled = false,
+        opts = {
+            autocmd = {
+                enable = false,
+            },
+        },
+    },
+    {
+        'ThePrimeagen/git-worktree.nvim',
+        event = 'VeryLazy',
+        enabled = false,
+        opts = {},
+    },
 }
