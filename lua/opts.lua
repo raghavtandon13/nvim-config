@@ -59,3 +59,16 @@ local global = {
 for name, value in pairs(global) do
     vim.g[name] = value
 end
+
+-- Small icons in the gutter instead of the default E/W/I/H letters
+vim.diagnostic.config({
+    signs = {
+        text = {
+            [vim.diagnostic.severity.ERROR] = '\u{f057}', -- circle-x
+            [vim.diagnostic.severity.WARN] = '\u{f071}', -- triangle
+            [vim.diagnostic.severity.INFO] = '\u{f05a}', -- info circle
+            [vim.diagnostic.severity.HINT] = '\u{f0eb}', -- lightbulb
+        },
+    },
+    severity_sort = true,
+})
