@@ -1,13 +1,5 @@
 return {
-    {
-        'ice345/markdown-table-wrap.nvim',
-        ft = {
-            'markdown',
-            'quarto',
-            'rmd',
-        },
-        opts = {},
-    },
+    -- lazy.nvim
     {
         'r4ppz/lspeek.nvim',
         opts = {
@@ -50,7 +42,17 @@ return {
                 desc = 'Markdown preview',
             },
         },
-        opts = {},
+        opts = {
+            -- pdflatex is not installed; typst is, and it is much faster
+            pdf_engine = 'typst',
+            highlight = 'tango',
+            toc = false,
+            -- Typst wants `margin` as a map, which `-V` cannot express,
+            -- so page setup lives in ~/.config/pandoc/md-pdf.yaml
+            pandoc_user_args = {
+                '--metadata-file=' .. vim.fn.expand('~/.config/pandoc/md-pdf.yaml'),
+            },
+        },
     },
     {
         'iamcco/markdown-preview.nvim',

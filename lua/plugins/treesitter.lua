@@ -20,6 +20,7 @@ return {
             'dockerfile',
             'fish',
             'gitcommit',
+            'glsl',
             'go',
             'gomod',
             'hcl',

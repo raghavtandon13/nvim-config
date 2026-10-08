@@ -43,9 +43,9 @@ return {
                     view = {
                         style = 'sign',
                         signs = {
-                            delete = '_',
-                            add = '+',
-                            change = '~',
+                            delete = '▁',
+                            add = '▎',
+                            change = '▎',
                         },
                     },
                 },

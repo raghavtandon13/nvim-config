@@ -40,6 +40,16 @@ vim.api.nvim_create_autocmd('FileType', {
     },
     callback = function() vim.opt_local.cursorline = false end,
 })
+vim.api.nvim_create_autocmd('FileType', {
+    desc = 'Wrap text for markdown (so markview can indent wrapped lines)',
+    pattern = {
+        'markdown',
+    },
+    callback = function()
+        vim.opt_local.wrap = true
+        vim.opt_local.linebreak = true
+    end,
+})
 vim.api.nvim_create_autocmd('BufEnter', {
     pattern = {
         '*.rs',
