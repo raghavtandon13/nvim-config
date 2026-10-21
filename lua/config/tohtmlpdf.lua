@@ -5,7 +5,7 @@ buffer with its real highlights -- colorscheme, treesitter, markview conceal and
 all -- then prints that HTML with headless Chromium.
 
 This is a visual copy of the screen, not a typeset document. For a clean,
-paper-friendly PDF of a markdown file use md-pdf.nvim (<leader>,) instead.
+paper-friendly PDF of a markdown file use md-pdf.nvim (<leader>cp) instead.
 
     :ToPdf              -> <file>.pdf next to the buffer
     :ToPdf out.pdf      -> explicit path
@@ -63,9 +63,7 @@ local function print_css(o)
             o.line_height
         ),
     }
-    if o.background then
-        table.insert(css, ('body { background-color: %s; }'):format(o.background))
-    end
+    if o.background then table.insert(css, ('body { background-color: %s; }'):format(o.background)) end
     return table.concat(css, '\n')
 end
 
@@ -79,10 +77,7 @@ function M.export(args)
 
     local browser = find_browser()
     if not browser then
-        vim.notify(
-            'ToPdf: need one of ' .. table.concat(BROWSERS, ', ') .. ' on $PATH',
-            vim.log.levels.ERROR
-        )
+        vim.notify('ToPdf: need one of ' .. table.concat(BROWSERS, ', ') .. ' on $PATH', vim.log.levels.ERROR)
         return
     end
 
@@ -160,41 +155,38 @@ function M.export(args)
         vim.schedule(function()
             os.remove(tmp)
             if res.code ~= 0 or vim.fn.filereadable(out) == 0 then
-                vim.notify(
-                    'ToPdf: failed\n' .. (res.stderr or ''),
-                    vim.log.levels.ERROR
-                )
+                vim.notify('ToPdf: failed\n' .. (res.stderr or ''), vim.log.levels.ERROR)
                 return
             end
             vim.notify('ToPdf: wrote ' .. out)
-            if o.open then
-                vim.system({ 'xdg-open', out }, { detach = true })
-            end
+            if o.open then vim.system({ 'xdg-open', out }, { detach = true }) end
         end)
     end)
 end
 
-vim.api.nvim_create_user_command('ToPdf', function(cmd)
-    M.export({ out = cmd.args, open = not cmd.bang })
-end, {
+vim.api.nvim_create_user_command('ToPdf', function(cmd) M.export({ out = cmd.args, open = not cmd.bang }) end, {
     nargs = '?',
     bang = true,
     complete = 'file',
     desc = 'Export buffer to PDF as it looks on screen (TOhtml + Chromium)',
 })
 
-vim.api.nvim_create_user_command('ToPdfLight', function(cmd)
-    M.export({
-        out = cmd.args,
-        open = not cmd.bang,
-        colorscheme = 'rose-pine-dawn',
-        background = '#faf4ed',
-    })
-end, {
-    nargs = '?',
-    bang = true,
-    complete = 'file',
-    desc = 'Same as :ToPdf but on a light theme, for paper',
-})
+vim.api.nvim_create_user_command(
+    'ToPdfLight',
+    function(cmd)
+        M.export({
+            out = cmd.args,
+            open = not cmd.bang,
+            colorscheme = 'rose-pine-dawn',
+            background = '#faf4ed',
+        })
+    end,
+    {
+        nargs = '?',
+        bang = true,
+        complete = 'file',
+        desc = 'Same as :ToPdf but on a light theme, for paper',
+    }
+)
 
 return M
