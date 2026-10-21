@@ -1,144 +1,71 @@
+-- Formatting (conform, <leader>cf) and linting (nvim-lint, <leader>cl).
 return {
     {
         'stevearc/conform.nvim',
         event = 'VeryLazy',
-        config = function()
-            require('conform').setup({
-                notify_on_error = false,
-                formatters_by_ft = {
-                    c = {
-                        'clang-format',
-                    },
-                    cpp = {
-                        'clang-format',
-                    },
-                    css = {
-                        'prettierd',
-                    },
-                    go = {
-                        'gofmt',
-                    },
-                    html = {
-                        'biome',
-                    },
-                    javascript = {
-                        'biome',
-                    },
-                    javascriptreact = {
-                        'biome',
-                    },
-                    json = {
-                        'biome',
-                    },
-                    jsonc = {
-                        'biome',
-                    },
-                    lua = {
-                        'stylua',
-                    },
-                    markdown = {
-                        'prettierd',
-                    },
-                    prisma = {
-                        'prettierd',
-                    },
-                    python = {
-                        'ruff_format',
-                    },
-                    rust = {
-                        'rustfmt',
-                    },
-                    terraform = {
-                        'prettierd',
-                    },
-                    typescript = {
-                        'biome',
-                    },
-                    typescriptreact = {
-                        'biome',
-                    },
-                    yaml = {
-                        'prettierd',
-                    },
-                    sh = {
-                        'shfmt',
-                    },
-                    bashrc = {
-                        'shfmt',
-                    },
-                    sql = {
-                        'pg_format',
-                    },
-                    fish = {
-                        'fish_indent',
-                    },
-                },
-                formatters = {
-                    biome = {
-                        args = function(self, ctx)
-                            if self:cwd(ctx) then
-                                return {
-                                    'format',
-                                    '--stdin-file-path',
-                                    '$FILENAME',
-                                }
-                            end
-
-                            return {
-                                'format',
-                                '--stdin-file-path',
-                                '$FILENAME',
-                                '--config-path',
-                                vim.fn.expand('~/.config/biome'),
-                            }
-                        end,
-                    },
-                },
-            })
-            vim.keymap.set(
-                'n',
+        keys = {
+            {
                 '<leader>cf',
-                function()
-                    require('conform').format({
-                        timeout_ms = 2000,
-                        async = false,
-                        lsp_fall = true,
-                    })
-                end,
-                {
-                    silent = true,
-                    desc = 'Code Format',
-                }
-            )
-        end,
+                function() require('conform').format({ timeout_ms = 2000, lsp_format = 'fallback' }) end,
+                desc = 'Format file',
+            },
+        },
+        opts = {
+            notify_on_error = false,
+            formatters_by_ft = {
+                c = { 'clang-format' },
+                cpp = { 'clang-format' },
+                go = { 'gofmt' },
+                lua = { 'stylua' },
+                python = { 'ruff_format' },
+                rust = { 'rustfmt' },
+                sql = { 'pg_format' },
+                fish = { 'fish_indent' },
+                sh = { 'shfmt' },
+                bash = { 'shfmt' },
+                -- JS family: biome
+                html = { 'biome' },
+                javascript = { 'biome' },
+                javascriptreact = { 'biome' },
+                json = { 'biome' },
+                jsonc = { 'biome' },
+                typescript = { 'biome' },
+                typescriptreact = { 'biome' },
+                -- Everything biome can't do: prettierd
+                css = { 'prettierd' },
+                markdown = { 'prettierd' },
+                prisma = { 'prettierd' },
+                terraform = { 'prettierd' },
+                yaml = { 'prettierd' },
+            },
+            formatters = {
+                biome = {
+                    -- Outside a biome project, fall back to ~/.config/biome
+                    args = function(self, ctx)
+                        local args = { 'format', '--stdin-file-path', '$FILENAME' }
+                        if not self:cwd(ctx) then
+                            vim.list_extend(args, { '--config-path', vim.fn.expand('~/.config/biome') })
+                        end
+                        return args
+                    end,
+                },
+            },
+        },
     },
+
     {
         'mfussenegger/nvim-lint',
-        event = 'VeryLazy',
-        enabled = true,
+        keys = {
+            { '<leader>cl', function() require('lint').try_lint() end, desc = 'Lint file' },
+        },
         config = function()
             require('lint').linters_by_ft = {
-                markdown = {
-                    'vale',
-                },
-                javascript = {
-                    'eslint_d',
-                },
-                typescript = {
-                    'eslint_d',
-                },
-                javascriptreact = {
-                    'eslint_d',
-                },
-                typescriptreact = {
-                    'eslint_d',
-                },
+                markdown = { 'vale' },
+                javascript = { 'eslint_d' },
+                javascriptreact = { 'eslint_d' },
+                typescript = { 'eslint_d' },
+                typescriptreact = { 'eslint_d' },
             }
-
-            vim.keymap.set('n', '<leader>cl', function() require('lint').try_lint() end, {
-                silent = true,
-                desc = 'Code Lint',
-            })
         end,
     },
 }

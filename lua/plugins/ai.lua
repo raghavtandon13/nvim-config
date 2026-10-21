@@ -1,55 +1,33 @@
--- CodeCompanion with my changes
+-- AI: CodeCompanion chat (<leader>aa), Supermaven inline completion, pi.nvim.
+-- These overlap; see the cleanup notes before adding a fourth.
 return {
     {
         'olimorris/codecompanion.nvim',
-        enabled = true,
         event = 'VeryLazy',
-        opts = {
-            strategies = {
-                chat = {
-                    slash_commands = {
-                        file = {
-                            opts = {
-                                provider = 'snacks',
-                            },
-                        },
-                    },
-                },
-            },
-            display = {
-                action_palette = {
-                    provider = 'snacks',
-                },
-                diff = {
-                    provider = 'mini_diff',
-                },
-                chat = {
-                    show_header_separator = true,
-                    show_token_count = false,
-                },
-            },
+        keys = {
+            { '<leader>aa', '<cmd>CodeCompanionChat<CR>', desc = 'AI chat' },
         },
         dependencies = {
             'nvim-lua/plenary.nvim',
             'nvim-treesitter/nvim-treesitter',
-            {
-                'nvim-lualine/lualine.nvim',
-                otps = {},
+            'echasnovski/mini.diff', -- shows CodeCompanion's edits, see git.lua
+        },
+        opts = {
+            strategies = {
+                chat = { slash_commands = { file = { opts = { provider = 'snacks' } } } },
             },
-            {
-                'echasnovski/mini.diff',
-                version = '*',
-                opts = {
-                    view = {
-                        style = 'sign',
-                        signs = {
-                            delete = '▁',
-                            add = '▎',
-                            change = '▎',
-                        },
-                    },
-                },
+            display = {
+                action_palette = { provider = 'snacks' },
+                diff = { provider = 'mini_diff' },
+                chat = { show_header_separator = true, show_token_count = false },
             },
         },
+    },
+
+    { 'supermaven-inc/supermaven-nvim', event = 'InsertEnter', opts = {} },
+
+    {
+        'pablopunk/pi.nvim',
+        opts = { provider = 'opencode', model = 'big-pickle' },
     },
 }

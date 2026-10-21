@@ -1,0 +1,93 @@
+local util = require('config.util')
+local group = vim.api.nvim_create_augroup('config_autocmds', { clear = true })
+local function autocmd(event, opts)
+    opts.group = group
+    vim.api.nvim_create_autocmd(event, opts)
+end
+
+--[[ Editing ]]
+
+autocmd('TextYankPost', {
+    desc = 'Flash yanked text',
+    pattern = { '*.lua', '*.md', '*.ts', '*.js', '*.py', '*.go', '*.rs', '*.cpp', '*.c' },
+    callback = function() vim.hl.on_yank() end,
+})
+
+-- Turn search highlighting on only while searching
+vim.on_key(function(char)
+    if vim.fn.mode() ~= 'n' then return end
+    local searching = vim.tbl_contains({ '<CR>', 'n', 'N', '*', '#', '?', '/' }, vim.fn.keytrans(char))
+    if vim.o.hlsearch ~= searching then vim.o.hlsearch = searching end
+end, vim.api.nvim_create_namespace('auto_hlsearch'))
+
+autocmd('BufEnter', {
+    desc = 'Window title is the project name',
+    callback = function(args)
+        vim.o.titlestring = vim.bo[args.buf].buftype == '' and util.project_name(args.buf) or 'nvim'
+    end,
+})
+
+--[[ Filetypes ]]
+
+autocmd('FileType', {
+    desc = 'Prose: wrap lines, no cursorline (so markview can indent wrapped lines)',
+    pattern = 'markdown',
+    callback = function()
+        vim.opt_local.cursorline = false
+        vim.opt_local.wrap = true
+        vim.opt_local.linebreak = true
+    end,
+})
+
+autocmd('FileType', {
+    desc = 'No diagnostics in prose and help buffers',
+    pattern = { 'help', 'man', 'gitcommit', 'markdown', 'text' },
+    callback = function(args) vim.diagnostic.enable(false, { bufnr = args.buf }) end,
+})
+
+autocmd('FileType', {
+    pattern = 'codecompanion',
+    callback = function() vim.opt_local.number = false end,
+})
+
+autocmd('FileType', {
+    desc = 'gq formats JSON with jq',
+    pattern = 'json',
+    callback = function() vim.bo.formatprg = 'jq' end,
+})
+
+autocmd('FileType', {
+    desc = ':make type-checks the project',
+    pattern = 'typescript',
+    callback = function()
+        vim.bo.makeprg = vim.g.is_windows and 'powershell -Command "npx tsc --noEmit | Out-String"'
+            or 'npx tsc --noEmit'
+        vim.bo.errorformat = '%f %#(%l\\,%c): %m'
+    end,
+})
+
+autocmd({ 'BufRead', 'BufNewFile' }, {
+    desc = 'Bun projects allow comments in package.json',
+    pattern = 'package.json',
+    callback = function()
+        for _, file in ipairs({ 'bun.lockb', 'bun.lock', 'bunfig.toml' }) do
+            if vim.fn.filereadable(file) == 1 then
+                vim.bo.filetype = 'jsonc'
+                return
+            end
+        end
+    end,
+})
+
+autocmd({ 'BufRead', 'BufNewFile' }, {
+    desc = 'A "##noNvimGit" marker in the first 5 lines hides git signs and status',
+    callback = function(args)
+        for _, line in ipairs(vim.api.nvim_buf_get_lines(args.buf, 0, 5, false)) do
+            if line:match('##noNvimGit') then
+                vim.b.gitsigns_disable = true
+                vim.b.no_lualine_git = true
+                return
+            end
+        end
+    end,
+})
