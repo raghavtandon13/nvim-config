@@ -28,7 +28,8 @@ vim.api.nvim_create_autocmd('ColorScheme', {
 
 M.opts = {
     font_size = '8pt',
-    line_height = '1.35',
+    -- Anything taller leaves gaps in the vertical table borders.
+    line_height = 'normal',
     page_size = 'A4',
     page_margin = '10mm',
     -- Chromium keeps the editor background; set a colour here to override it.
@@ -37,6 +38,8 @@ M.opts = {
     -- page with toner, so `:ToPdfLight` uses this to swap in a light variant.
     colorscheme = nil,
     open = true,
+    -- Width markdown tables are fitted to. Fits A4 at the font size and margin above.
+    table_columns = 108,
 }
 
 local BROWSERS = {
@@ -58,13 +61,90 @@ local function print_css(o)
         ('@page { size: %s; margin: %s; }'):format(o.page_size, o.page_margin),
         'html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
         'body { display: block !important; margin: 0; }',
-        ('pre { white-space: pre-wrap; word-break: break-word; margin: 0; font-size: %s; line-height: %s; }'):format(
+        ('pre { white-space: pre-wrap; word-break: break-word; margin: 0; padding: 2mm; font-size: %s; line-height: %s; }'):format(
             o.font_size,
             o.line_height
         ),
     }
     if o.background then table.insert(css, ('body { background-color: %s; }'):format(o.background)) end
-    return table.concat(css, '\n')
+    -- One line: writefile() turns a newline inside a list item into a NUL byte,
+    -- which breaks every rule after the first.
+    return table.concat(css, ' ')
+end
+
+local HIDDEN_LINE = 'TOPDF-HIDDEN-LINE'
+local hidden_ns = vim.api.nvim_create_namespace('tohtmlpdf_hidden')
+
+-- TOhtml has two gaps that smart-tables runs into: it prints `conceal_lines` rows
+-- as normal text, and it does not escape `virt_lines`, so `<field>` would vanish.
+-- Tag the hidden rows for drop_hidden_lines() and escape the virtual lines.
+local function prepare_virtual_tables(buf)
+    for _, ns in pairs(vim.api.nvim_get_namespaces()) do
+        for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, { details = true })) do
+            local id, row, col, details = unpack(mark)
+            if details.conceal_lines then
+                vim.api.nvim_buf_set_extmark(buf, hidden_ns, row, 0, {
+                    virt_text = { { HIDDEN_LINE } },
+                    virt_text_pos = 'inline',
+                })
+            end
+            if details.virt_lines then
+                local escaped = vim.deepcopy(details.virt_lines)
+                for _, line in ipairs(escaped) do
+                    for _, chunk in ipairs(line) do
+                        chunk[1] = chunk[1]:gsub('&', '&amp;'):gsub('<', '&lt;'):gsub('>', '&gt;')
+                    end
+                end
+                vim.api.nvim_buf_set_extmark(buf, ns, row, col, {
+                    id = id,
+                    virt_lines = escaped,
+                    virt_lines_above = details.virt_lines_above,
+                })
+            end
+        end
+    end
+end
+
+-- A dropped row can open or close a highlight that spans rows, so keep its tags.
+local function drop_hidden_lines(html)
+    local kept, tags = {}, ''
+    for _, line in ipairs(html) do
+        if line:find(HIDDEN_LINE, 1, true) then
+            for tag in line:gmatch('</?span[^>]*>') do
+                tags = tags .. tag
+            end
+        else
+            table.insert(kept, tags .. line)
+            tags = ''
+        end
+    end
+    return kept
+end
+
+-- Redraw markdown tables at page width for the length of fn(), then put them back.
+local function with_page_tables(buf, win, columns, fn)
+    local attached, state = pcall(require, 'markview.state')
+    local fitted, tables = pcall(require, 'markview-smart-tables')
+    if not (attached and fitted and state.buf_attached(buf)) then return fn() end
+
+    local actions = require('markview.actions')
+    local wrap_width, wrap = tables.config.wrap_width, vim.wo[win].wrap
+    tables.config.wrap_width = columns
+    vim.wo[win].wrap = true
+
+    local ok, res = pcall(function()
+        actions.render(buf)
+        prepare_virtual_tables(buf)
+        return fn()
+    end)
+
+    tables.config.wrap_width = wrap_width
+    vim.wo[win].wrap = wrap
+    vim.api.nvim_buf_clear_namespace(buf, hidden_ns, 0, -1)
+    actions.render(buf)
+
+    if not ok then error(res, 0) end
+    return res
 end
 
 --- @param args table|nil { bufnr, out, open, ... }
@@ -111,7 +191,18 @@ function M.export(args)
         vim.cmd.redraw()
     end
 
-    local ok, html = pcall(function() return require('tohtml').tohtml(vim.fn.bufwinid(buf)) end)
+    -- Noice draws the search count in the buffer, and TOhtml would print it.
+    local noice_ns = vim.api.nvim_get_namespaces().noice
+    if noice_ns then vim.api.nvim_buf_clear_namespace(buf, noice_ns, 0, -1) end
+
+    local win = vim.fn.bufwinid(buf)
+    local ok, html = pcall(
+        with_page_tables,
+        buf,
+        win,
+        o.table_columns,
+        function() return drop_hidden_lines(require('tohtml').tohtml(win)) end
+    )
 
     if restore then
         vim.o.background = restore.background
@@ -129,7 +220,7 @@ function M.export(args)
     local injected = false
     for i, line in ipairs(html) do
         if line:find('</style>', 1, true) then
-            html[i] = print_css(o) .. '\n' .. line
+            html[i] = print_css(o) .. ' ' .. line
             injected = true
             break
         end
