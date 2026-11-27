@@ -29,14 +29,11 @@ autocmd('BufEnter', {
 
 --[[ Filetypes ]]
 
-autocmd('FileType', {
-    desc = 'Prose: wrap lines, no cursorline (so markview can indent wrapped lines)',
-    pattern = 'markdown',
-    callback = function()
-        vim.opt_local.cursorline = false
-        vim.opt_local.wrap = true
-        vim.opt_local.linebreak = true
-    end,
+local tablewrap = require('config.tablewrap') -- loaded now: it patches the markdown parse before any file opens
+autocmd({ 'BufWinEnter', 'TextChanged', 'TextChangedI', 'InsertEnter', 'InsertLeave', 'CursorMovedI' }, {
+    desc = 'Box-drawing skin over grid tables (config/tablewrap.lua)',
+    pattern = '*.md',
+    callback = function(args) tablewrap.skin(args.buf) end,
 })
 
 autocmd('FileType', {
