@@ -33,12 +33,22 @@ return {
                 typescriptreact = { 'biome' },
                 -- Everything biome can't do: prettierd
                 css = { 'prettierd' },
-                markdown = { 'prettierd' },
+                markdown = { 'tablewrap' }, -- prettier flattens wrapped tables, so not prettierd
                 prisma = { 'prettierd' },
                 terraform = { 'prettierd' },
                 yaml = { 'prettierd' },
             },
+            -- Only markdown formats on save: it just re-wraps tables to the window
+            format_on_save = function(buf)
+                if vim.bo[buf].filetype == 'markdown' then return { timeout_ms = 5000 } end
+            end,
             formatters = {
+                tablewrap = {
+                    format = function(_, ctx, lines, callback)
+                        local tw = require('config.tablewrap')
+                        callback(nil, tw.format(lines, tw.width(ctx.buf)))
+                    end,
+                },
                 biome = {
                     -- Outside a biome project, fall back to ~/.config/biome
                     args = function(self, ctx)

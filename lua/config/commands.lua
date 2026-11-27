@@ -102,3 +102,11 @@ if vim.g.is_windows then
         })
     end, {})
 end
+
+--[[ :TableWrap word-wraps every markdown table in the buffer (config/tablewrap.lua) ]]
+command('TableWrap', function()
+    local tw = require('config.tablewrap')
+    local view = vim.fn.winsaveview()
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, tw.format(vim.api.nvim_buf_get_lines(0, 0, -1, false), tw.width()))
+    vim.fn.winrestview(view)
+end, { desc = 'Word-wrap every markdown table in the buffer' })

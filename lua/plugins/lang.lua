@@ -25,6 +25,8 @@ return {
             require('markview').setup({
                 experimental = { check_rtp = false, check_rtp_message = false },
                 markdown = {
+                    -- Tables stay plain text; :TableWrap (config/commands.lua) wraps them in the file itself
+                    tables = { enable = false },
                     code_blocks = { sign = false },
                     headings = headings,
                     horizontal_rules = {
@@ -41,11 +43,6 @@ return {
                 },
             })
         end,
-    },
-    {
-        'gunasekar/markview-smart-tables.nvim',
-        dependencies = { 'OXY2DEV/markview.nvim' },
-        opts = { wrap_minwidth = 5, wrap_width = 0.9 },
     },
     {
         'iamcco/markdown-preview.nvim',
