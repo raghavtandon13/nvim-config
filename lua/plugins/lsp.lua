@@ -15,6 +15,19 @@ local servers = {
     'ty',
 }
 
+-- rust-analyzer: cap CPU use so big dependency trees (eframe/wgpu, ~400 crates)
+-- don't max out every core and freeze the desktop. Defaults use all cores.
+vim.lsp.config('rust_analyzer', {
+    settings = {
+        ['rust-analyzer'] = {
+            numThreads = 4, -- main analysis threads
+            cachePriming = { numThreads = 2 }, -- startup indexing (main freeze cause)
+            check = { extraArgs = { '--jobs', '4' } }, -- cargo check on save: 4 cores, not 8
+            cargo = { targetDir = true }, -- own build dir (target/rust-analyzer), no lock fights with `cargo run`
+        },
+    },
+})
+
 return {
     {
         'williamboman/mason-lspconfig.nvim',
@@ -23,7 +36,12 @@ return {
             { 'williamboman/mason.nvim', opts = { ui = { height = 0.8, border = 'single' } } },
             'neovim/nvim-lspconfig',
         },
-        opts = { ensure_installed = servers },
+        opts = {
+            ensure_installed = servers,
+            -- ts_ls (typescript-language-server) is still installed but must not start:
+            -- `tsc` (TypeScript 7, native) covers TS/JS, and both together duplicate every item.
+            automatic_enable = { exclude = { 'ts_ls' } },
+        },
     },
 
     {

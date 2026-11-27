@@ -150,4 +150,8 @@ return {
         event = { 'User KittyScrollbackLaunch' },
         opts = {},
     },
+    {
+        'kova1max/float-claude.nvim',
+        opts = {},
+    },
 }

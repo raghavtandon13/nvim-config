@@ -15,11 +15,25 @@ local hidden_messages = {
 }
 
 return {
+
+    {
+        'Aejkatappaja/cendre',
+        lazy = false,
+        priority = 1000,
+        enabled = false,
+        config = function()
+            require('cendre').setup({
+                background = 'soft', -- "hard" | "medium" | "soft"
+                transparent = true,
+                italic_virtual_text = false,
+            })
+            vim.cmd.colorscheme('cendre')
+        end,
+    },
+
     {
         'rose-pine/neovim',
         name = 'rose-pine',
-        -- Load first, at startup. Loaded later (it used to be VimEnter), its
-        -- ColorScheme event never fired, so config/highlights.lua lost.
         lazy = false,
         priority = 1000,
         config = function()
@@ -30,7 +44,6 @@ return {
             vim.cmd.colorscheme('rose-pine-main')
         end,
     },
-
     {
         'nvim-lualine/lualine.nvim',
         event = 'VeryLazy',
@@ -64,7 +77,7 @@ return {
                 },
             }
 
-            -- Redraw as soon as LSP progress changes, not on the 1s timer
+            -- local theme = 'auto' -- Redraw as soon as LSP progress changes, not on the 1s timer
             vim.api.nvim_create_autocmd('User', {
                 group = vim.api.nvim_create_augroup('lualine_lsp_progress', { clear = true }),
                 pattern = 'LspProgressStatusUpdated',
@@ -76,11 +89,21 @@ return {
             return {
                 options = {
                     component_separators = '|',
-                    section_separators = { left = '', right = '' },
+                    -- Nerd Font glyphs as escapes so editors/tools can't silently strip them
+                    -- Rounded caps only on the two filled blocks (mode, buffers). Every
+                    -- other section is transparent, and a cap between two transparent
+                    -- sections has no colour to take, so it fell back to StatusLine grey.
+                    section_separators = '',
                     theme = theme,
                 },
                 sections = {
-                    lualine_a = { 'mode' },
+                    lualine_a = {
+                        {
+                            'mode',
+                            fmt = function(str) return ' ' .. str:sub(1, 1) end,
+                            separator = { right = '\u{E0B4}' },
+                        },
+                    },
                     lualine_b = {
                         'branch',
                         { require('components.codecompanion_spinner'), color = orange },
@@ -89,10 +112,18 @@ return {
                             color = { fg = orange.fg, gui = 'italic' },
                         },
                         'selectioncount',
-                        { 'diagnostics', symbols = { error = ' ', warn = ' ', info = ' ', hint = ' ' } },
+                        {
+                            'diagnostics',
+                            symbols = {
+                                error = '\u{F057} ',
+                                warn = '\u{F071} ',
+                                info = '\u{F05A} ',
+                                hint = '\u{F0EB} ',
+                            },
+                        },
                         {
                             'diff',
-                            symbols = { added = ' ', modified = ' ', removed = ' ' },
+                            symbols = { added = '\u{F0FE} ', modified = '\u{F14B} ', removed = '\u{F146} ' },
                             source = function()
                                 local gs = vim.b.gitsigns_status_dict
                                 if gs then return { added = gs.added, modified = gs.changed, removed = gs.removed } end
@@ -109,7 +140,11 @@ return {
                     lualine_x = { { 'searchcount', color = orange } },
                     lualine_y = { function() return require('lsp-progress').progress() end },
                     lualine_z = {
-                        { 'buffers', symbols = { alternate_file = '', directory = '', modified = ' ●' } },
+                        {
+                            'buffers',
+                            separator = { left = '\u{E0B6}' },
+                            symbols = { alternate_file = '', directory = '', modified = ' ●' },
+                        },
                     },
                 },
                 extensions = { 'lazy', 'mason', 'oil' },
@@ -185,6 +220,7 @@ return {
                 { '<leader>c', group = 'Code' },
                 { '<leader>d', group = 'Diagnostics' },
                 { '<leader>g', group = 'Git', mode = { 'n', 'v' } },
+                { '<leader>M', group = 'Mongo' },
                 { '<leader>r', group = 'Rename' },
                 { '<leader>s', group = 'Search' },
                 { '<leader>t', group = 'Toggle' },
