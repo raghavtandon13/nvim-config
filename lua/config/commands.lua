@@ -110,3 +110,18 @@ command('TableWrap', function()
     vim.api.nvim_buf_set_lines(0, 0, -1, false, tw.format(vim.api.nvim_buf_get_lines(0, 0, -1, false), tw.width()))
     vim.fn.winrestview(view)
 end, { desc = 'Word-wrap every markdown table in the buffer' })
+
+--[[ :TableNew 2x3, :TableAddRow [n], :TableAddCol [n] (config/tablewrap.lua) ]]
+command('TableNew', function(opts)
+    local r, c = opts.args:match('^(%d+)%s*[xX*]%s*(%d+)$')
+    if not r then return vim.notify('Usage: :TableNew 2x3  (rows x columns)', vim.log.levels.WARN) end
+    require('config.tablewrap').new(tonumber(r), tonumber(c))
+end, { nargs = 1, desc = 'Insert a rows x columns table below the cursor' })
+command('TableAddRow', function(opts) require('config.tablewrap').add('row', tonumber(opts.args)) end, {
+    nargs = '?',
+    desc = 'Add a table row below the cursor, or as body row [n]',
+})
+command('TableAddCol', function(opts) require('config.tablewrap').add('col', tonumber(opts.args)) end, {
+    nargs = '?',
+    desc = 'Add a table column right of the cursor, or as column [n]',
+})

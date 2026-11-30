@@ -8,6 +8,7 @@ local servers = {
     'clangd',
     'gopls',
     'lua_ls',
+    'marksman', -- markdown: heading/link completion, go-to-definition, rename, broken-link checks
     'postgres_lsp',
     'rust_analyzer',
     'tailwindcss',

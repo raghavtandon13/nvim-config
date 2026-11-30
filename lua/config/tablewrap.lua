@@ -9,7 +9,6 @@
 local M = {}
 
 local OUT = 'markdown-smart-subscript-simple_tables-multiline_tables-pipe_tables' -- leaves grid tables
-local RULE = '^%s*%-%-%-%-+%s*$' -- solid dash line around an old multiline table (frontmatter `---` is too short)
 
 local function wrap(lines, from, width)
     local res = vim.system(
@@ -24,6 +23,9 @@ local function wrap(lines, from, width)
     return out
 end
 
+--- A table line: `| cell |` or a grid border `+---` / `+===` (not a `+ item` list line).
+local function is_row(line) return line:match('^%s*|') or line:match('^%s*%+[-=]') end
+
 --- Calls fn(first, last) for every table outside code fences (1-based, inclusive).
 local function each_table(lines, fn)
     local i, fence = 1, nil
@@ -34,35 +36,194 @@ local function each_table(lines, fn)
             fence = not fence and mark or nil
         end
         local last
-        if not fence and line:match('^%s*[|+]') then -- pipe or grid table: consecutive | / + lines
+        if not fence and is_row(line) then -- pipe or grid table: consecutive | / +- lines
             last = i
-            while lines[last + 1] and lines[last + 1]:match('^%s*[|+]') do
+            while lines[last + 1] and is_row(lines[last + 1]) do
                 last = last + 1
-            end
-        elseif not fence and line:match(RULE) and lines[i + 1] and lines[i + 1]:match('%S') then
-            for j = i + 1, #lines do
-                if lines[j]:match(RULE) then
-                    last = j
-                    break
-                end
             end
         end
         i = (last and fn(i, last) ~= false) and last + 1 or i + 1
     end
 end
 
+--- A pipe or grid table as a list of rows of cell text (row 1 is the header).
+--- In a grid table the lines between two borders are one row, their cells joined.
+--- Also returns, per source line, which row it belongs to.
+local function cells_of(rows)
+    local grid = rows[1]:match('^%s*%+') ~= nil
+    local bars = {} -- grid column edges (char positions of the top border's `+`)
+    for c in (grid and rows[1] or ''):gmatch('()%+') do
+        bars[#bars + 1] = c - 1
+    end
+    local function by_position(line) -- cells cut at the edges, so a literal | inside a cell stays put
+        local cuts = {}
+        for _, c in ipairs(bars) do
+            local b = vim.fn.byteidx(line, c)
+            if b < 0 or line:sub(b + 1, b + 1) ~= '|' then return nil end
+            cuts[#cuts + 1] = b
+        end
+        local cells = {}
+        for k = 1, #cuts - 1 do
+            cells[k] = line:sub(cuts[k] + 2, cuts[k + 1])
+        end
+        return cells
+    end
+    local out, row, row_of = {}, nil, {}
+    for i, line in ipairs(rows) do
+        if line:match('^%s*%+') or (not grid and line:match('^%s*|[%s:|-]*%-[%s:|-]*$')) then
+            row = nil -- grid border, or a pipe table's |---| line
+        else
+            local cells = grid and #bars > 1 and by_position(line)
+            if not cells then -- pipe row, or a grid line whose bars moved: split on unescaped |
+                local text = vim.trim(line):gsub('\\|', '\0'):gsub('^|', ''):gsub('|$', '')
+                cells = vim.split(text, '|', { plain = true })
+            end
+            if not row or not grid then
+                row = {}
+                out[#out + 1] = row
+            end
+            for k, cell in ipairs(cells) do
+                cell = vim.trim(cell:gsub('%z', '\\|'))
+                row[k] = (row[k] and row[k] ~= '' and cell ~= '') and (row[k] .. ' ' .. cell) or ((row[k] or '') .. cell)
+            end
+        end
+        row_of[i] = math.max(#out, 1)
+    end
+    return out, row_of
+end
+
+--- Rows of cells back to pipe-table lines, `ncols` wide.
+local function to_pipe(rows, ncols)
+    local out = {}
+    for i, r in ipairs(rows) do
+        local cells = {}
+        for k = 1, ncols do
+            cells[k] = (r[k] or ''):gsub('\\|', '\0'):gsub('|', '\\|'):gsub('%z', '\\|') -- every | in a cell escaped
+        end
+        out[#out + 1] = '| ' .. table.concat(cells, ' | ') .. ' |'
+        if i == 1 then out[2] = '|' .. ('---|'):rep(ncols) end
+    end
+    return out
+end
+
+--- A grid table back to a pipe table built from its cell text alone. Sizing
+--- from the text (never the old layout) keeps repeat saves stable, and also
+--- fixes grids whose bars moved (squeezed padding, a cell typed past its width).
+local function repair(rows)
+    rows = cells_of(rows)
+    local ncols = 0 -- widest row, minus trailing columns that are empty everywhere (squeeze leftovers)
+    for _, r in ipairs(rows) do
+        for k = #r, 1, -1 do
+            if r[k] ~= '' then
+                ncols = math.max(ncols, k)
+                break
+            end
+        end
+    end
+    return to_pipe(rows, ncols)
+end
+
 --- Returns `lines` with every table re-wrapped to `width` columns.
 function M.format(lines, width)
     local out, done = {}, 0
     each_table(lines, function(first, last)
-        -- gfm sizes pipe-table columns by content; grid/multiline tables need pandoc's own reader
-        local wrapped = wrap(vim.list_slice(lines, first, last), lines[first]:match('^%s*|') and 'gfm' or 'markdown-smart', width)
+        local rows = vim.list_slice(lines, first, last)
+        if rows[1]:match('^%s*%+') then rows = repair(rows) end
+        if #rows < 2 then return false end -- no cell rows (a lone border line): leave it alone
+        local wrapped = wrap(rows, 'gfm', width) -- gfm sizes columns by content
         if not wrapped then return false end
         vim.list_extend(out, vim.list_slice(lines, done + 1, first - 1))
         vim.list_extend(out, wrapped)
         done = last
     end)
     return vim.list_extend(out, vim.list_slice(lines, done + 1, #lines))
+end
+
+--- Whole-file markdown formatting: prettier for everything except tables
+--- (it flattens grid tables), which are swapped for placeholders and then
+--- wrapped by format(). If prettierd is missing or fails, only tables change.
+function M.format_markdown(lines, width, filename)
+    local body, saved = {}, {}
+    local done = 0
+    each_table(lines, function(first, last)
+        vim.list_extend(body, vim.list_slice(lines, done + 1, first - 1))
+        saved[#saved + 1] = vim.list_slice(lines, first, last)
+        body[#body + 1] = 'TABLEWRAP' .. #saved .. 'PLACEHOLDER'
+        done = last
+    end)
+    vim.list_extend(body, vim.list_slice(lines, done + 1, #lines))
+    local ok, res = pcall(function()
+        return vim.system({ 'prettierd', filename or 'file.md' }, { stdin = table.concat(body, '\n') .. '\n' }):wait()
+    end)
+    if ok and res.code == 0 and res.stdout ~= '' then
+        local pretty = vim.split(res.stdout:gsub('\n$', ''), '\n')
+        local seen = 0
+        for _, l in ipairs(pretty) do
+            if l:match('^TABLEWRAP%d+PLACEHOLDER$') then seen = seen + 1 end
+        end
+        if seen == #saved then body = pretty end -- prettier moved or merged a placeholder: skip it, keep tables safe
+    end
+    local out = {}
+    for _, l in ipairs(body) do
+        local n = tonumber(l:match('^TABLEWRAP(%d+)PLACEHOLDER$'))
+        vim.list_extend(out, n and saved[n] or { l })
+    end
+    return M.format(out, width)
+end
+
+--- Inserts a new table with `nrows` body rows and `ncols` columns below the cursor.
+function M.new(nrows, ncols)
+    local rows = { {} }
+    for k = 1, ncols do
+        rows[1][k] = 'Column ' .. k -- named headers: an all-empty header makes pandoc drop it
+    end
+    for r = 2, nrows + 1 do
+        rows[r] = {}
+    end
+    local lines = wrap(to_pipe(rows, ncols), 'gfm', M.width())
+    if not lines then return vim.notify('pandoc failed', vim.log.levels.ERROR) end
+    local row = vim.fn.line('.')
+    if vim.fn.getline(row):match('%S') then table.insert(lines, 1, '') end
+    if (vim.fn.getline(row + 1) or ''):match('%S') then lines[#lines + 1] = '' end
+    vim.api.nvim_buf_set_lines(0, row, row, false, lines)
+end
+
+--- Adds an empty row or column to the table under the cursor and redraws it.
+--- `what` is 'row' or 'col'; `at` is the new body row / column number, or nil
+--- for "after the cursor's row / column".
+function M.add(what, at)
+    local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    local cur, col = vim.fn.line('.'), vim.fn.col('.') - 1
+    local first, last
+    each_table(lines, function(f, l)
+        if cur >= f and cur <= l then first, last = f, l end
+    end)
+    if not first then return vim.notify('Cursor is not on a table', vim.log.levels.WARN) end
+    local rows, row_of = cells_of(vim.list_slice(lines, first, last))
+    local ncols = 0
+    for _, r in ipairs(rows) do
+        ncols = math.max(ncols, #r)
+    end
+    if what == 'row' then
+        local pos = at and at + 1 or row_of[cur - first + 1] + 1 -- rows[1] is the header
+        table.insert(rows, math.max(2, math.min(pos, #rows + 1)), {})
+    else
+        local here = select(2, lines[cur]:sub(1, col):gsub('[|+]', '')) -- bars left of the cursor = its column
+        local pos = math.max(1, math.min(at or here + 1, ncols + 1))
+        for _, r in ipairs(rows) do
+            for k = ncols, pos, -1 do
+                r[k + 1] = r[k] or ''
+            end
+            r[pos] = ''
+        end
+        rows[1][pos] = 'New' -- an empty header would be dropped on the next repair
+        ncols = ncols + 1
+    end
+    local new = wrap(to_pipe(rows, ncols), 'gfm', M.width())
+    if not new then return vim.notify('pandoc failed', vim.log.levels.ERROR) end
+    local view = vim.fn.winsaveview()
+    vim.api.nvim_buf_set_lines(0, first - 1, last, false, new)
+    vim.fn.winrestview(view)
 end
 
 --- Text width of the window showing `buf` (or the current one).
