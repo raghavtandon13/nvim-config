@@ -69,7 +69,10 @@ return {
             toc = false,
             -- Typst wants `margin` as a map, which `-V` cannot express,
             -- so page setup lives in ~/.config/pandoc/md-pdf.yaml
-            pandoc_user_args = { '--metadata-file=' .. vim.fn.expand('~/.config/pandoc/md-pdf.yaml') },
+            pandoc_user_args = {
+                '--metadata-file=' .. vim.fn.expand('~/.config/pandoc/md-pdf.yaml'),
+                '--from=markdown+mark', -- so ==highlight== prints highlighted, as in the editor
+            },
         },
     },
 

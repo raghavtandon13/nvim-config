@@ -46,7 +46,7 @@ return {
                 tablewrap = {
                     format = function(_, ctx, lines, callback)
                         local tw = require('config.tablewrap')
-                        callback(nil, tw.format(lines, tw.width(ctx.buf)))
+                        callback(nil, tw.format_markdown(lines, tw.width(ctx.buf), ctx.filename))
                     end,
                 },
                 biome = {
