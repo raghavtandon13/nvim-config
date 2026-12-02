@@ -43,11 +43,6 @@ autocmd('FileType', {
 })
 
 autocmd('FileType', {
-    pattern = 'codecompanion',
-    callback = function() vim.opt_local.number = false end,
-})
-
-autocmd('FileType', {
     desc = 'gq formats JSON with jq',
     pattern = 'json',
     callback = function() vim.bo.formatprg = 'jq' end,
@@ -86,5 +81,25 @@ autocmd({ 'BufRead', 'BufNewFile' }, {
                 return
             end
         end
+    end,
+})
+
+autocmd('FileType', {
+    desc = 'Claude writes the commit message',
+    pattern = 'gitcommit',
+    callback = function(args)
+        vim.keymap.set('n', '<leader>gm', function()
+            local diff = vim.system({ 'git', 'diff', '--cached' }, { text = true }):wait().stdout
+            if diff == '' then return vim.notify('Nothing staged') end
+            vim.notify('Claude is writing...')
+            vim.system({
+                'claude', '-p', '--safe-mode', '--no-session-persistence', '--tools', '', '--model', 'haiku',
+                'Write a concise git commit message for this diff. Output ONLY the commit message, no markdown or explanation.',
+            }, { stdin = diff, text = true, timeout = 60000 }, vim.schedule_wrap(function(res)
+                if res.code ~= 0 then return vim.notify('claude failed: ' .. res.stdout .. res.stderr, vim.log.levels.ERROR) end
+                if not vim.api.nvim_buf_is_valid(args.buf) then return end
+                vim.api.nvim_buf_set_lines(args.buf, 0, 0, false, vim.split(vim.trim(res.stdout), '\n'))
+            end))
+        end, { buffer = args.buf, desc = 'Claude commit message' })
     end,
 })

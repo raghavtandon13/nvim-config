@@ -1,5 +1,5 @@
--- Git: gitsigns for hunks and blame, neogit and lazygit (<leader>gl, in
--- snacks.lua) for the full UI, mini.diff for CodeCompanion's diffs.
+-- Git: gitsigns for hunks and blame, neogit (<leader>gg) for the full UI,
+-- diffview for history.
 return {
     {
         'lewis6991/gitsigns.nvim',
@@ -59,20 +59,9 @@ return {
     },
 
     {
-        'echasnovski/mini.diff',
-        version = '*',
-        lazy = true, -- loaded by CodeCompanion, or by `ga`
-        keys = {
-            { 'ga', function() require('mini.diff').toggle_overlay() end, desc = 'Toggle diff overlay' },
-        },
-        opts = {
-            view = { style = 'sign', signs = { add = '▎', change = '▎', delete = '▁' } },
-        },
-    },
-
-    {
         'TimUntersberger/neogit',
         cmd = 'Neogit',
+        keys = { { '<leader>gg', '<cmd>Neogit<cr>', desc = 'Neogit' } },
         dependencies = { 'sindrets/diffview.nvim' },
         opts = {
             kind = 'vsplit',
@@ -85,6 +74,24 @@ return {
             mappings = {
                 commit_editor = { ['<c-p>'] = 'PrevMessage', ['<c-n>'] = 'NextMessage' },
             },
+        },
+    },
+    {
+        'sindrets/diffview.nvim',
+        cmd = { 'DiffviewOpen', 'DiffviewFileHistory' },
+        keys = {
+            { '<leader>gh', '<cmd>DiffviewFileHistory %<cr>', desc = 'File history' },
+            { '<leader>gh', ":'<,'>DiffviewFileHistory<cr>", mode = 'v', desc = 'History of selected lines' },
+            {
+                '<leader>gf',
+                function()
+                    vim.ui.input({ prompt = 'Search file history: ' }, function(s)
+                        if s and s ~= '' then vim.cmd.DiffviewFileHistory({ '%', '-S' .. s:gsub(' ', '\\ ') }) end
+                    end)
+                end,
+                desc = 'Find string in file history',
+            },
+            { '<leader>gq', '<cmd>DiffviewClose<cr>', desc = 'Close diffview' },
         },
     },
 }

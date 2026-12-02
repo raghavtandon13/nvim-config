@@ -1,4 +1,4 @@
--- snacks.nvim: pickers (<leader>s, <leader><space>), dashboard, lazygit, big-file
+-- snacks.nvim: pickers (<leader>s, <leader><space>), dashboard, big-file
 -- handling, image preview, indent guides.
 local function root() return require('config.util').project_root() end
 
@@ -16,7 +16,6 @@ local search_keys = {
     { '<leader>sw', function() Snacks.picker.grep_word() end, desc = 'Grep word under cursor' },
     { '<leader>ba', function() Snacks.bufdelete.other() end, desc = 'Close other buffers' },
     { '<leader>gc', function() Snacks.picker.git_status() end, desc = 'Changed files' },
-    { '<leader>gl', function() Snacks.lazygit() end, desc = 'Lazygit' },
 }
 if vim.g.is_windows then
     vim.list_extend(search_keys, {

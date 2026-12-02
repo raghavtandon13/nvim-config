@@ -7,6 +7,7 @@
 --   <leader>Mc    pick a collection and insert db["name"]
 --   <leader>Mr    show / hide the results split
 --   <leader>Mx    restart mongosh (cancels a stuck or slow query)
+--   <leader>Me    export the paragraph's (or selection's) full result to CSV or JSON
 --
 -- Connections mirror the fish `db` function: DB_URI_NB/CM/LS, an "s" suffix reads from
 -- secondaries. Query files live in mongosh's edit folder, so the jsconfig + types there
@@ -75,6 +76,39 @@ local function on_stdout(s, data)
     end
 end
 
+-- __mexport(value, file, "csv"|"json"): mongosh drains the cursor and writes the file itself, so
+-- big exports never pass through nvim. CSV flattens nested objects to dotted columns; arrays and
+-- other BSON values go in as relaxed EJSON text, ObjectIds as hex, dates as ISO.
+-- shortcut: toArray holds the whole result in mongosh's memory; stream with a cursor loop if
+-- an export ever runs out of memory.
+local EXPORT_JS = [[
+globalThis.__mexport = function (v, file, fmt) {
+  let docs = v && typeof v.toArray === "function" ? v.toArray() : v;
+  if (!Array.isArray(docs)) docs = [docs];
+  const fs = require("fs");
+  if (fmt === "json") {
+    fs.writeFileSync(file, EJSON.stringify(docs, null, 2, { relaxed: true }));
+    return "exported " + docs.length + " rows to " + file;
+  }
+  const isDate = (x) => Object.prototype.toString.call(x) === "[object Date]";
+  const isPlain = (x) => x && typeof x === "object" && !Array.isArray(x) && !isDate(x) && !x._bsontype;
+  const cols = new Map(), rows = [];
+  for (const d of docs) {
+    const row = {};
+    const walk = (o, pre) => { for (const k of Object.keys(o)) { const key = pre + k; if (isPlain(o[k])) walk(o[k], key + "."); else { row[key] = o[k]; cols.set(key, true); } } };
+    isPlain(d) ? walk(d, "") : ((row.value = d), cols.set("value", true));
+    rows.push(row);
+  }
+  const cell = (x) => {
+    let t = x == null ? "" : isDate(x) ? x.toISOString() : x._bsontype === "ObjectId" ? x.toHexString()
+      : typeof x === "object" ? EJSON.stringify(x, { relaxed: true }) : String(x);
+    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  };
+  const head = [...cols.keys()];
+  fs.writeFileSync(file, [head.map(cell).join(","), ...rows.map((r) => head.map((c) => cell(r[c])).join(","))].join("\n") + "\n");
+  return "exported " + docs.length + " rows to " + file;
+}]]
+
 local function start(name)
     local uri, err = conn_uri(name)
     if not uri then return nil, err end
@@ -97,6 +131,7 @@ local function start(name)
     -- config.set would save to ~/.mongodb/mongosh/config and change terminal mongosh too.
     -- The cap stops a bare find() on a huge collection from flooding the buffer; `it` pages on.
     M.request(name, 'prompt = ""; config.set("inspectDepth", 100); DBQuery.shellBatchSize = 10000', function() end)
+    M.request(name, EXPORT_JS, function() end)
     return s
 end
 
@@ -216,15 +251,27 @@ local function looks_like_write(code)
     return false
 end
 
-function M.run(name, code)
-    code = vim.trim(code)
-    if code == '' then return end
+-- Syntax check + prod write guard; true when the code may be sent.
+local function cleared(name, code)
+    if code == '' then return false end
     local err = syntax_error(code)
-    if err then return vim.notify(err, vim.log.levels.ERROR) end
+    if err then
+        vim.notify(err, vim.log.levels.ERROR)
+        return false
+    end
     if is_prod(name) and looks_like_write(code) then
         local pick = vim.fn.confirm(('This looks like a WRITE on PROD (%s). Run it?'):format(name), '&No\n&Yes', 1)
-        if pick ~= 2 then return vim.notify('not run') end
+        if pick ~= 2 then
+            vim.notify('not run')
+            return false
+        end
     end
+    return true
+end
+
+function M.run(name, code)
+    code = vim.trim(code)
+    if not cleared(name, code) then return end
     local first = vim.split(code, '\n')[1]
     write_results(name, { ('// running on %s… %s'):format(name, first) })
     M.request(name, code, function(out, ms)
@@ -232,6 +279,35 @@ function M.run(name, code)
         if out == '' then out = '// (no output)' end
         vim.list_extend(lines, vim.split(out, '\n'))
         write_results(name, lines)
+    end)
+end
+
+-- Re-runs the code with its last statement's value handed to __mexport. Re-running (not reading
+-- the results split) because the split is display text, capped at 10,000 rows.
+function M.export(name, code)
+    code = vim.trim(code)
+    if not cleared(name, code) then return end
+    local root = vim.treesitter.get_string_parser(code, 'javascript'):parse()[1]:root()
+    local last = root:named_child(root:named_child_count() - 1)
+    if not last or last:type() ~= 'expression_statement' then
+        return vim.notify('export needs the last statement to be a query, like db.x.find(…)', vim.log.levels.ERROR)
+    end
+    local start_byte = select(3, last:start())
+    local expr = vim.treesitter.get_node_text(last:named_child(0), code)
+    vim.ui.select({ 'csv', 'json' }, { prompt = 'Export format' }, function(fmt)
+        if not fmt then return end
+        local default = ('%s/mongo-%s-%s.%s'):format(vim.fn.expand('~/Downloads'), name, os.date('%Y%m%d-%H%M%S'), fmt)
+        vim.ui.input({ prompt = 'Export to: ', default = default, completion = 'file' }, function(path)
+            if not path or path == '' then return end
+            path = vim.fn.fnamemodify(vim.fn.expand(path), ':p')
+            local call = ('__mexport(%s, %s, %q)'):format(expr, vim.json.encode(path), fmt)
+            write_results(name, { ('// exporting on %s… %s'):format(name, path) })
+            M.request(name, code:sub(1, start_byte) .. call, function(out, ms)
+                local lines = { ('// %s · %d ms · %s · export'):format(name, ms, os.date('%H:%M:%S')) }
+                vim.list_extend(lines, vim.split(out, '\n'))
+                write_results(name, lines)
+            end)
+        end)
     end)
 end
 
@@ -280,6 +356,8 @@ local function attach(buf)
     map('x', '<CR>', function() M.run(name, selection()) end, 'Mongo: run selection')
     map('n', '<leader>Mc', function() M.pick_collection(name) end, 'Mongo: insert collection')
     map('n', '<leader>Mx', function() M.restart(name) end, 'Mongo: restart mongosh')
+    map('n', '<leader>Me', function() M.export(name, paragraph()) end, 'Mongo: export result')
+    map('x', '<leader>Me', function() M.export(name, selection()) end, 'Mongo: export selection')
     map('n', '<leader>Mr', function()
         local win = vim.fn.bufwinid(results_buf(name))
         if win ~= -1 then

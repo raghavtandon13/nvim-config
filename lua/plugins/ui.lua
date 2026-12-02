@@ -9,7 +9,6 @@ local hidden_messages = {
     { event = 'notify', find = 'Client biome quit' },
     { event = 'msg_show', find = 'fewer lines' },
     { event = 'msg_show', find = 'is deprecated' },
-    { event = 'msg_show', find = '%[supermaven%-nvim%]' },
     { event = 'msg_show', find = 'Query error' },
     { event = 'msg_show', find = '^[^-]+-query-20[^-]+$' },
 }
@@ -106,7 +105,6 @@ return {
                     },
                     lualine_b = {
                         'branch',
-                        { require('components.codecompanion_spinner'), color = orange },
                         {
                             function() return require('config.util').project_name() end,
                             color = { fg = orange.fg, gui = 'italic' },
@@ -215,7 +213,6 @@ return {
             win = { border = 'single' },
             icons = { mappings = false },
             spec = {
-                { '<leader>a', group = 'AI' },
                 { '<leader>b', group = 'Buffer' },
                 { '<leader>c', group = 'Code' },
                 { '<leader>d', group = 'Diagnostics' },

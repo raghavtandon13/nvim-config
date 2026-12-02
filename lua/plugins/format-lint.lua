@@ -33,7 +33,7 @@ return {
                 typescriptreact = { 'biome' },
                 -- Everything biome can't do: prettierd
                 css = { 'prettierd' },
-                markdown = { 'tablewrap' }, -- prettier flattens wrapped tables, so not prettierd
+                markdown = { 'tablewrap' }, -- prettierd + custom table formatting
                 prisma = { 'prettierd' },
                 terraform = { 'prettierd' },
                 yaml = { 'prettierd' },
