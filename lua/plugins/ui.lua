@@ -16,21 +16,6 @@ local hidden_messages = {
 return {
 
     {
-        'Aejkatappaja/cendre',
-        lazy = false,
-        priority = 1000,
-        enabled = false,
-        config = function()
-            require('cendre').setup({
-                background = 'soft', -- "hard" | "medium" | "soft"
-                transparent = true,
-                italic_virtual_text = false,
-            })
-            vim.cmd.colorscheme('cendre')
-        end,
-    },
-
-    {
         'rose-pine/neovim',
         name = 'rose-pine',
         lazy = false,
@@ -40,70 +25,114 @@ return {
                 styles = { italic = false, transparency = true },
                 highlight_groups = { Comment = { blend = 100, italic = true } },
             })
-            vim.cmd.colorscheme('rose-pine-main')
+            -- Transparent only on dark: the terminal background is dark, so a
+            -- transparent light theme would show dark behind light-theme text.
+            vim.api.nvim_create_autocmd('ColorSchemePre', {
+                group = vim.api.nvim_create_augroup('theme_transparency', { clear = true }),
+                callback = function(args)
+                    local name = args.match
+                    local light = name == 'rose-pine-dawn'
+                        or (vim.o.background == 'light' and name ~= 'rose-pine-main' and name ~= 'rose-pine-moon')
+                    require('rose-pine').setup({ styles = { transparency = not light } })
+                    vim.g.gruvbox_material_transparent_background = light and 0 or 1
+                end,
+            })
         end,
+    },
+    {
+        -- Variants follow 'background'; colors/gruvbox-material-{dark,light}.lua
+        -- set it, so both show up in :colorscheme and <leader>sc.
+        'sainnhe/gruvbox-material',
+        lazy = false,
+        priority = 1000,
+        init = function() vim.g.gruvbox_material_background = 'medium' end,
     },
     {
         'nvim-lualine/lualine.nvim',
         event = 'VeryLazy',
-        dependencies = { 'linrongbin16/lsp-progress.nvim' },
         -- A function, so the requires below wait until lualine actually loads
         opts = function()
             local orange = { fg = '#ff9e64' }
-            local colors = {
-                green = '#a9b665',
-                white = '#c6c6c6',
-                surface = '#313244',
-                black = '#080808',
-                pink = '#ff5189',
-                blue = '#799dd9',
-                red = '#ea6962',
-            }
-            local theme = {
-                normal = {
-                    a = { fg = colors.blue, bg = colors.surface },
-                    b = { fg = colors.white, bg = colors.black },
-                    c = { fg = colors.white },
-                    y = { fg = colors.white, bg = colors.black },
-                },
-                insert = { a = { fg = colors.black, bg = colors.green } },
-                visual = { a = { fg = colors.black, bg = colors.red } },
-                replace = { a = { fg = colors.black, bg = colors.pink } },
-                inactive = {
-                    a = { fg = colors.white, bg = colors.black },
-                    b = { fg = colors.white, bg = colors.black },
-                    c = { fg = colors.white },
-                },
-            }
-
-            -- local theme = 'auto' -- Redraw as soon as LSP progress changes, not on the 1s timer
-            vim.api.nvim_create_autocmd('User', {
+            -- "[server] spinner" while an LSP server reports progress
+            local frames = { '●∙∙', '∙●∙', '∙∙●', '∙●∙' }
+            local active, frame = {}, 0 -- active[client_id][token]
+            vim.api.nvim_create_autocmd('LspProgress', {
                 group = vim.api.nvim_create_augroup('lualine_lsp_progress', { clear = true }),
-                pattern = 'LspProgressStatusUpdated',
-                callback = function() require('lualine').refresh() end,
+                callback = function(args)
+                    local id, params = args.data.client_id, args.data.params
+                    active[id] = active[id] or {}
+                    active[id][params.token] = params.value.kind ~= 'end' or nil
+                    frame = frame + 1
+                    require('lualine').refresh()
+                end,
             })
+            local function lsp_progress()
+                local out = ''
+                for id, tokens in pairs(active) do
+                    local client = next(tokens) and vim.lsp.get_client_by_id(id)
+                    if client then out = out .. '[' .. client.name .. '] ' .. frames[frame % #frames + 1] end
+                end
+                return out
+            end
 
             -- MODE | branch, AI spinner, project, selection, diagnostics, diff,
             -- code-action bulb, macro recording | search count | LSP progress | buffers
             return {
                 options = {
                     component_separators = '|',
-                    -- Nerd Font glyphs as escapes so editors/tools can't silently strip them
-                    -- Rounded caps only on the two filled blocks (mode, buffers). Every
-                    -- other section is transparent, and a cap between two transparent
-                    -- sections has no colour to take, so it fell back to StatusLine grey.
-                    section_separators = '',
-                    theme = theme,
+                    -- Explicit: lualine otherwise guesses from 'laststatus' at load time
+                    -- and can end up drawing a statusline under every split.
+                    globalstatus = true,
+                    -- Rounded caps (Nerd Font glyphs as escapes so tools can't strip them)
+                    -- on the outer end of every coloured block: mode, the left info
+                    -- block, LSP progress and buffers. The middle stays transparent.
+                    section_separators = { left = '\u{E0B4}', right = '\u{E0B6}' },
+                    -- Colours from the colorscheme's own lualine theme ('auto' finds it
+                    -- by name; lualine redoes this on every switch), muted: the mode's
+                    -- accent becomes the text, on a faint tint of it over the editor
+                    -- background, so the bubbles sit just off it instead of glowing.
+                    theme = function()
+                        -- Mix toward the editor background; a transparent one shows the
+                        -- terminal, whose colour (from .wezterm.lua) we can't query.
+                        local normal = vim.api.nvim_get_hl(0, { name = 'Normal', link = false })
+                        local term = normal.bg and ('#%06x'):format(normal.bg) or '#141414'
+                        local text = normal.fg and ('#%06x'):format(normal.fg) or '#c6c6c6'
+                        local function tint(hex, amount)
+                            if type(hex) ~= 'string' or not hex:match('^#%x%x%x%x%x%x$') then return '#2a2a2a' end
+                            local out = '#'
+                            for i = 2, 6, 2 do
+                                local a, b = tonumber(hex:sub(i, i + 1), 16), tonumber(term:sub(i, i + 1), 16)
+                                out = out .. ('%02x'):format(math.floor(a * amount + b * (1 - amount) + 0.5))
+                            end
+                            return out
+                        end
+                        local theme = require('lualine.utils.loader').load_theme('auto')
+                        for _, mode in pairs(theme) do
+                            local accent = mode.a and mode.a.bg
+                            if accent then
+                                local bubble = { fg = accent, bg = tint(accent, 0.22), gui = 'bold' }
+                                local inner = { fg = text, bg = tint(accent, 0.1) }
+                                mode.a, mode.z, mode.b, mode.y = bubble, bubble, inner, inner
+                            end
+                            if mode.c then mode.c.bg = 'NONE' end
+                            if mode.x then mode.x.bg = 'NONE' end
+                        end
+                        return theme
+                    end,
                 },
                 sections = {
                     lualine_a = {
                         {
                             'mode',
                             fmt = function(str) return ' ' .. str:sub(1, 1) end,
-                            separator = { right = '\u{E0B4}' },
                         },
                     },
                     lualine_b = {
+                        {
+                            function() return 'FULLSCREEN' end,
+                            cond = function() return vim.t.fullscreen == true end,
+                            color = orange,
+                        },
                         'branch',
                         {
                             function() return require('config.util').project_name() end,
@@ -136,11 +165,10 @@ return {
                     },
                     lualine_c = {},
                     lualine_x = { { 'searchcount', color = orange } },
-                    lualine_y = { function() return require('lsp-progress').progress() end },
+                    lualine_y = { lsp_progress },
                     lualine_z = {
                         {
                             'buffers',
-                            separator = { left = '\u{E0B6}' },
                             symbols = { alternate_file = '', directory = '', modified = ' ●' },
                         },
                     },
@@ -149,27 +177,6 @@ return {
                 refresh = { statusline = 1000 },
             }
         end,
-    },
-
-    {
-        'linrongbin16/lsp-progress.nvim',
-        lazy = true,
-        opts = {
-            spinner = {
-                '●∙∙',
-                '∙●∙',
-                '∙∙●',
-                '∙●∙',
-                '●∙∙',
-                '∙●∙',
-                '∙∙●',
-                '∙●∙',
-            },
-            client_format = function(client_name, spinner, series_messages)
-                return #series_messages > 0 and '[' .. client_name .. '] ' .. spinner or nil
-            end,
-            format = function(messages) return table.concat(messages) end,
-        },
     },
 
     {
@@ -186,7 +193,7 @@ return {
                 hidden_messages
             ),
             lsp = {
-                progress = { enabled = false }, -- lsp-progress shows it in the statusline
+                progress = { enabled = false }, -- shown in the statusline
                 override = {
                     ['cmp.entry.get_documentation'] = true,
                     ['vim.lsp.util.convert_input_to_markdown_lines'] = true,
@@ -220,6 +227,7 @@ return {
                 { '<leader>M', group = 'Mongo' },
                 { '<leader>r', group = 'Rename' },
                 { '<leader>s', group = 'Search' },
+                { '<leader>S', group = 'Sheet' },
                 { '<leader>t', group = 'Toggle' },
             },
         },
@@ -243,6 +251,7 @@ return {
                 transparent_bg = false,
                 options = {
                     show_all_diags_on_cursorline = true,
+                    show_diags_only_under_cursor = true,
                     overflow = { mode = 'wrap', padding = 10 },
                     break_line = { enabled = true, after = 30 },
                     multilines = { enabled = true, always_show = true },
@@ -287,4 +296,11 @@ return {
     },
 
     { 'nvim-tree/nvim-web-devicons', opts = {} },
+    {
+        'LongYinStudio/suda.nvim',
+        enabled = false,
+        event = { 'BufReadPre', 'BufNewFile' },
+        cmd = { 'SudaWrite', 'SudaRead', 'SudaEdit', 'SudoWrite', 'SudoRead', 'SudoEdit' },
+        opts = {},
+    },
 }

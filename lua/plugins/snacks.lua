@@ -10,6 +10,7 @@ local search_keys = {
     { '<leader>sd', function() Snacks.picker.diagnostics() end, desc = 'Diagnostics' },
     { '<leader>sg', function() Snacks.picker.grep({ cwd = root() }) end, desc = 'Grep (project)' },
     { '<leader>sh', function() Snacks.picker.help() end, desc = 'Help' },
+    { '<leader>sc', function() Snacks.picker.colorschemes() end, desc = 'Colorscheme' },
     { '<leader>sn', function() Snacks.picker.files({ cwd = vim.fn.stdpath('config') }) end, desc = 'Neovim config' },
     { '<leader>ss', function() Snacks.picker.pickers() end, desc = 'All pickers' },
     { '<leader>st', function() Snacks.picker.todo_comments() end, desc = 'TODO comments' },
@@ -54,6 +55,12 @@ return {
             image = { enabled = true },
             indent = { enabled = true, scope = { enabled = false } },
             input = { enabled = true },
+            -- Neovide-like smooth scroll: ~0.3s ease-out, faster when a key is held
+            scroll = {
+                enabled = true,
+                animate = { duration = { step = 10, total = 300 }, easing = 'outQuad' },
+                animate_repeat = { delay = 100, duration = { step = 5, total = 80 }, easing = 'linear' },
+            },
             notifier = { enabled = false },
             quickfile = { enabled = true },
             terminal = { enabled = false },
@@ -105,18 +112,6 @@ return {
                         },
                     },
                 },
-            },
-        },
-    },
-
-    -- fff.nvim's fast file finder behind the snacks picker UI
-    {
-        'so1ve/snacks-fff.nvim',
-        dependencies = {
-            'folke/snacks.nvim',
-            {
-                'dmtrKovalenko/fff.nvim',
-                build = function() require('fff.download').download_or_build_binary() end,
             },
         },
     },

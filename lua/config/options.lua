@@ -11,7 +11,7 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
 --[[ Editing ]]
-vim.o.autochdir = true
+-- vim.o.autochdir = true
 vim.o.clipboard = 'unnamedplus'
 vim.o.completeopt = 'menuone,noselect'
 vim.o.mouse = 'a'
@@ -32,24 +32,28 @@ vim.o.undofile = true
 
 --[[ Display ]]
 vim.o.breakindent = true
+vim.o.breakindentopt = 'list:-1' -- wrapped list text lines up after the bullet ('formatlistpat')
+vim.o.linebreak = true -- wrap at word boundaries, not mid-word
 vim.o.conceallevel = 1
 vim.o.cursorline = true
-vim.o.fillchars = 'eob: '
+vim.o.fillchars = 'eob: ,fold: '
 vim.o.laststatus = 3
 vim.o.number = true
 vim.o.numberwidth = 4
 vim.o.signcolumn = 'yes'
 vim.o.splitright = true
-vim.o.statuscolumn = ' %s %l   '
+-- No gutter in kitty scrollback, so text lines up with the terminal
+if vim.env.KITTY_SCROLLBACK_NVIM ~= 'true' then vim.o.statuscolumn = ' %s %l   ' end
 vim.o.termguicolors = true
 vim.o.title = true
 vim.o.wrap = false
 vim.opt.shortmess:append('I')
 
---[[ Folding (nvim-ufo draws the folds) ]]
+--[[ Folding: treesitter, or LSP where the server offers it (autocmds.lua) ]]
 vim.o.foldcolumn = '0'
 vim.o.foldenable = true
-vim.o.foldexpr = 'v:lua.vim.lsp.foldexpr()'
+vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+vim.o.foldtext = '' -- keep the folded line highlighted
 vim.o.foldlevel = 99
 vim.o.foldlevelstart = 99
 vim.o.foldmethod = 'expr'

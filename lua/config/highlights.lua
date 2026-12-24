@@ -11,6 +11,15 @@ local overrides = {
 }
 
 local function apply()
+    -- Statusline parts with no background fall back to StatusLine's, so clear it
+    -- on every theme to keep the lualine middle transparent (gruvbox fills it).
+    for _, group in ipairs({ 'StatusLine', 'StatusLineNC' }) do
+        local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+        hl.bg = nil
+        vim.api.nvim_set_hl(0, group, hl)
+    end
+    -- Tuned for dark themes; white line numbers vanish on a light one.
+    if vim.o.background == 'light' then return end
     for group, hl in pairs(overrides) do
         vim.api.nvim_set_hl(0, group, hl)
     end

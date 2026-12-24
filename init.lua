@@ -45,3 +45,20 @@ require('config.keymaps')
 require('config.tohtmlpdf')
 require('config.todo')
 require('config.mongo').setup()
+require('config.sheet').setup()
+require('config.temp')
+
+vim.cmd.colorscheme('rose-pine-main')
+
+vim.api.nvim_create_user_command('UrlHl', function()
+    vim.fn.clearmatches()
+    local add = vim.fn.matchadd -- https://
+    add('Comment', [[https\?://]]) -- domain
+    add('Function', [[https\?://\zs[^/?# \t]\+]]) -- /path
+    add('Directory', [[https\?://[^/?# \t]\+\zs/[^?# \t]*]]) -- ? and &
+    add('@comment.error', [[[?&]\ze[^=&?# \t]\+=]]) -- param name
+    add('Identifier', [[[?&]\zs[^=&?# \t]\+\ze=]]) -- =
+    add('Operator', [[[?&][^=&?# \t]\+\zs=]]) -- param value
+    add('String', [[[?&][^=&?# \t]\+=\zs[^&# \t]*]]) -- {placeholder}, higher priority so it win s over the value
+    add('@comment.warning', [[{\w\+}]], 20)
+end, {})

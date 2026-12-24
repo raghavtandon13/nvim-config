@@ -1,4 +1,4 @@
--- Formatting (conform, <leader>cf) and linting (nvim-lint, <leader>cl).
+-- Formatting (conform, <leader>cf).
 return {
     {
         'stevearc/conform.nvim',
@@ -61,21 +61,5 @@ return {
                 },
             },
         },
-    },
-
-    {
-        'mfussenegger/nvim-lint',
-        keys = {
-            { '<leader>cl', function() require('lint').try_lint() end, desc = 'Lint file' },
-        },
-        config = function()
-            require('lint').linters_by_ft = {
-                markdown = { 'vale' },
-                javascript = { 'eslint_d' },
-                javascriptreact = { 'eslint_d' },
-                typescript = { 'eslint_d' },
-                typescriptreact = { 'eslint_d' },
-            }
-        end,
     },
 }

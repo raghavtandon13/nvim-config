@@ -49,7 +49,36 @@ return {
             { 'x', function() require('flash').jump() end, mode = { 'n', 'x', 'o' }, desc = 'Flash jump' },
         },
     },
-    { 'mg979/vim-visual-multi', branch = 'master', event = 'VeryLazy' },
+    {
+        'jake-stewart/multicursor.nvim',
+        branch = '1.0',
+        event = 'VeryLazy',
+        config = function()
+            local mc = require('multicursor-nvim')
+            mc.setup()
+            -- Same keys as vim-visual-multi
+            local map = vim.keymap.set
+            map('n', '<C-n>', 'viw', { desc = 'Select word (again: add next match)' })
+            map('x', '<C-n>', function() mc.matchAddCursor(1) end, { desc = 'Add next match' })
+            map({ 'n', 'x' }, '<C-Down>', function() mc.lineAddCursor(1) end, { desc = 'Add cursor below' })
+            map({ 'n', 'x' }, '<C-Up>', function() mc.lineAddCursor(-1) end, { desc = 'Add cursor above' })
+            map({ 'n', 'x' }, '\\\\A', mc.matchAllAddCursors, { desc = 'Cursor on every match' })
+            map('n', '\\\\\\', mc.toggleCursor, { desc = 'Add/remove cursor here' })
+            -- Only active while there is more than one cursor
+            mc.addKeymapLayer(function(layer)
+                layer({ 'n', 'x' }, 'n', function() mc.matchAddCursor(1) end)
+                layer({ 'n', 'x' }, 'N', function() mc.matchAddCursor(-1) end)
+                layer({ 'n', 'x' }, 'q', function() mc.matchSkipCursor(1) end)
+                layer({ 'n', 'x' }, 'Q', mc.deleteCursor)
+                layer({ 'n', 'x' }, '[', mc.prevCursor)
+                layer({ 'n', 'x' }, ']', mc.nextCursor)
+                layer({ 'n', 'x' }, '<Esc>', function()
+                    if vim.fn.mode() ~= 'n' then vim.cmd('normal! \27') end
+                    mc.clearCursors()
+                end)
+            end)
+        end,
+    },
 
     --[[ Text editing ]]
     { 'echasnovski/mini.pairs', version = '*', event = 'VeryLazy', opts = {} },
@@ -100,44 +129,6 @@ return {
         },
     },
 
-    --[[ Folds ]]
-    {
-        'kevinhwang91/nvim-ufo',
-        event = 'BufRead',
-        dependencies = { 'kevinhwang91/promise-async' },
-        keys = {
-            { 'zM', function() require('ufo').closeAllFolds() end, desc = 'Close all folds' },
-            { 'zR', function() require('ufo').openAllFolds() end, desc = 'Open all folds' },
-        },
-        opts = {
-            -- Folded line shows its text, then " 󰁂 <n> " for the hidden line count
-            fold_virt_text_handler = function(virt_text, lnum, end_lnum, width, truncate)
-                local result = {}
-                local suffix = (' 󰁂 %d '):format(end_lnum - lnum)
-                local target_width = width - vim.fn.strdisplaywidth(suffix)
-                local cur_width = 0
-                for _, chunk in ipairs(virt_text) do
-                    local text = chunk[1]
-                    local chunk_width = vim.fn.strdisplaywidth(text)
-                    if target_width > cur_width + chunk_width then
-                        table.insert(result, chunk)
-                    else
-                        text = truncate(text, target_width - cur_width)
-                        table.insert(result, { text, chunk[2] })
-                        chunk_width = vim.fn.strdisplaywidth(text)
-                        if cur_width + chunk_width < target_width then
-                            suffix = suffix .. (' '):rep(target_width - cur_width - chunk_width)
-                        end
-                        break
-                    end
-                    cur_width = cur_width + chunk_width
-                end
-                table.insert(result, { suffix, 'MoreMsg' })
-                return result
-            end,
-        },
-    },
-
     --[[ Terminal ]]
     {
         'mikesmithgh/kitty-scrollback.nvim',
@@ -148,10 +139,17 @@ return {
             'KittyScrollbackGenerateCommandLineEditing',
         },
         event = { 'User KittyScrollbackLaunch' },
-        opts = {},
+        opts = {
+            {
+                callbacks = {
+                    -- Plain y copies and closes, like <leader>y (default: opens the paste window)
+                    after_ready = function()
+                        vim.keymap.set({ 'n', 'x' }, 'y', '"+y', { buffer = true })
+                        vim.keymap.set('n', 'Y', '"+y$', { buffer = true })
+                    end,
+                },
+            },
+        },
     },
-    {
-        'kova1max/float-claude.nvim',
-        opts = {},
-    },
+    { 'kova1max/float-claude.nvim', opts = { history = false } },
 }

@@ -19,6 +19,17 @@ abbrev('hnew', 'Hnew')
 --[[ :Run <cmd> runs a shell command in a vertical terminal split ]]
 command('Run', function(opts) vim.cmd('vsplit | term ' .. opts.args) end, { nargs = '+' })
 
+--[[ :T <cmd> runs a command in a bottom terminal split, already in terminal mode; Ctrl-C ends it and closes the split ]]
+command('T', function(opts)
+    vim.cmd('botright split | term ' .. opts.args)
+    vim.cmd.startinsert()
+    local buf = vim.api.nvim_get_current_buf()
+    vim.api.nvim_create_autocmd('TermClose', {
+        buffer = buf,
+        callback = function() vim.schedule(function() pcall(vim.api.nvim_buf_delete, buf, { force = true }) end) end,
+    })
+end, { nargs = '+', complete = 'shellcmd' })
+
 --[[ :RunCode compiles/runs the current file, from the project root ]]
 local runners = {
     c = {

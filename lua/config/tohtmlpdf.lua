@@ -5,11 +5,14 @@ buffer with its real highlights -- colorscheme, treesitter, markview conceal and
 all -- then prints that HTML with headless Chromium.
 
 This is a visual copy of the screen, not a typeset document. For a clean,
-paper-friendly PDF of a markdown file use md-pdf.nvim (<leader>cp) instead.
+paper-friendly PDF of a markdown file use md-pdf.nvim (<leader>cP) instead.
 
     :ToPdf              -> <file>.pdf next to the buffer
     :ToPdf out.pdf      -> explicit path
     :ToPdf! ...         -> write the PDF but do not open it
+    <leader>cs          -> /tmp/<file>-screenshot.pdf, opened
+    <leader>ci          -> PNG image on the clipboard
+                           (in visual mode, both take only the selected lines)
 --]]
 
 local M = {}
@@ -31,7 +34,8 @@ M.opts = {
     -- Anything taller leaves gaps in the vertical table borders.
     line_height = 'normal',
     page_size = 'A4',
-    page_margin = '10mm',
+    -- Drawn as padding, so the editor background reaches the paper edge.
+    page_margin = '12mm',
     -- Chromium keeps the editor background; set a colour here to override it.
     background = nil,
     -- Render under a different colorscheme, then restore. Dark themes flood the
@@ -58,10 +62,11 @@ end
 
 local function print_css(o)
     local css = {
-        ('@page { size: %s; margin: %s; }'):format(o.page_size, o.page_margin),
+        ('@page { size: %s; margin: 0; }'):format(o.page_size),
         'html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
         'body { display: block !important; margin: 0; }',
-        ('pre { white-space: pre-wrap; word-break: break-word; margin: 0; padding: 2mm; font-size: %s; line-height: %s; }'):format(
+        ('pre { white-space: pre-wrap; word-break: break-word; margin: 0; padding: %s; -webkit-box-decoration-break: clone; box-decoration-break: clone; font-size: %s; line-height: %s; }'):format(
+            o.page_margin,
             o.font_size,
             o.line_height
         ),
@@ -147,7 +152,7 @@ local function with_page_tables(buf, win, columns, fn)
     return res
 end
 
---- @param args table|nil { bufnr, out, open, ... }
+--- @param args table|nil { bufnr, out, open, range = { first, last }, on_done = fn(out), ... }
 function M.export(args)
     args = args or {}
     local o = vim.tbl_extend('force', M.opts, args)
@@ -201,7 +206,7 @@ function M.export(args)
         buf,
         win,
         o.table_columns,
-        function() return drop_hidden_lines(require('tohtml').tohtml(win)) end
+        function() return drop_hidden_lines(require('tohtml').tohtml(win, { range = o.range })) end
     )
 
     if restore then
@@ -249,6 +254,7 @@ function M.export(args)
                 vim.notify('ToPdf: failed\n' .. (res.stderr or ''), vim.log.levels.ERROR)
                 return
             end
+            if o.on_done then return o.on_done(out) end
             vim.notify('ToPdf: wrote ' .. out)
             if o.open then vim.system({ 'xdg-open', out }, { detach = true }) end
         end)
@@ -261,6 +267,62 @@ vim.api.nvim_create_user_command('ToPdf', function(cmd) M.export({ out = cmd.arg
     complete = 'file',
     desc = 'Export buffer to PDF as it looks on screen (TOhtml + Chromium)',
 })
+
+-- Selected lines as { first, last }, leaving visual mode; nil in normal mode.
+local function selected_range()
+    if vim.fn.mode() == 'n' then return end
+    local first, last = vim.fn.line('v'), vim.fn.line('.')
+    vim.cmd.normal({ '\27', bang = true })
+    return { math.min(first, last), math.max(first, last) }
+end
+
+-- Join the pages, trim to the text, put an even border back, copy.
+local COPY_IMAGE = [[
+cd "$1" && pdftoppm -r 200 -png shot.pdf page &&
+magick page-*.png -append -bordercolor '%[pixel:p{0,0}]' -trim +repage -border 40 shot.png &&
+wl-copy --type image/png < shot.png > /dev/null 2>&1
+]]
+
+--- @param range integer[]|nil { first, last }, whole buffer when nil
+function M.copy_image(range)
+    local dir = vim.fn.tempname()
+    vim.fn.mkdir(dir, 'p')
+    local count = range and range[2] - range[1] + 1 or vim.api.nvim_buf_line_count(0)
+    M.export({
+        out = dir .. '/shot.pdf',
+        range = range,
+        -- One tall page, so the image has no page gaps. 5000mm is about the PDF limit.
+        -- shortcut: 8mm a line, heavily wrapped or 600+ line files can spill to a page with a gap.
+        page_size = ('210mm %dmm'):format(math.min(5000, 40 + count * 8)),
+        on_done = function()
+            vim.system({ 'sh', '-c', COPY_IMAGE, 'sh', dir }, { text = true }, function(res)
+                vim.schedule(function()
+                    vim.fn.delete(dir, 'rf')
+                    if res.code ~= 0 then
+                        vim.notify('Screenshot: copy failed\n' .. (res.stderr or ''), vim.log.levels.ERROR)
+                        return
+                    end
+                    vim.notify('Screenshot: image copied to clipboard')
+                end)
+            end)
+        end,
+    })
+end
+
+vim.keymap.set({ 'n', 'x' }, '<leader>cs', function()
+    local name = vim.fn.expand('%:t:r')
+    M.export({
+        out = '/tmp/' .. (name ~= '' and name or 'untitled') .. '-screenshot.pdf',
+        range = selected_range(),
+    })
+end, { desc = 'Screenshot PDF (temp preview in /tmp)' })
+
+vim.keymap.set(
+    { 'n', 'x' },
+    '<leader>ci',
+    function() M.copy_image(selected_range()) end,
+    { desc = 'Screenshot image to clipboard' }
+)
 
 vim.api.nvim_create_user_command(
     'ToPdfLight',

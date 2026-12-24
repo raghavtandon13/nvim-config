@@ -9,7 +9,6 @@ local parsers = {
 return {
     'nvim-treesitter/nvim-treesitter',
     build = ':TSUpdate',
-    dependencies = { 'nvim-treesitter/nvim-treesitter-textobjects' },
     event = { 'BufRead', 'BufNewFile' },
     config = function()
         local ts = require('nvim-treesitter')

@@ -2,8 +2,7 @@
 local csv_filetypes = { 'csv', 'tsv', 'csv_semicolon', 'csv_whitespace', 'csv_pipe', 'rfc_csv', 'rfc_semicolon' }
 
 return {
-    --[[ Markdown: markview renders in the buffer, markdown-preview in the
-         browser, md-pdf prints a clean PDF. (:ToPdf in config/tohtmlpdf.lua
+    --[[ Markdown: markview renders in the buffer, md-pdf prints a clean PDF. (:ToPdf in config/tohtmlpdf.lua
          prints any buffer as it looks on screen.) ]]
     {
         'OXY2DEV/markview.nvim',
@@ -27,6 +26,16 @@ return {
                 markdown = {
                     -- Tables stay plain text; :TableWrap (config/commands.lua) wraps them in the file itself
                     tables = { enable = false },
+                    -- Keep the real indent so 'breakindent' lines wrapped text up under the item (options.lua).
+                    -- markview's own wrap indent is skipped inside treesitter folds and guesses break points.
+                    list_items = {
+                        wrap = false,
+                        marker_minus = { add_padding = false },
+                        marker_plus = { add_padding = false },
+                        marker_star = { add_padding = false },
+                        marker_dot = { add_padding = false },
+                        marker_parenthesis = { add_padding = false },
+                    },
                     code_blocks = { sign = false },
                     headings = headings,
                     horizontal_rules = {
@@ -45,21 +54,28 @@ return {
         end,
     },
     {
-        'iamcco/markdown-preview.nvim',
-        build = 'cd app && yarn install',
-        cmd = { 'MarkdownPreviewToggle', 'MarkdownPreview', 'MarkdownPreviewStop' },
-        ft = { 'markdown' },
-        init = function() vim.g.mkdp_filetypes = { 'markdown' } end,
-    },
-    {
         'arminveres/md-pdf.nvim',
         branch = 'main',
         keys = {
             {
-                '<leader>cp',
+                '<leader>cP',
                 function() require('md-pdf').convert_md_to_pdf() end,
                 ft = 'markdown',
                 desc = 'Markdown to PDF',
+            },
+            {
+                '<leader>cp',
+                function()
+                    -- output_path must be relative to the file's dir, so climb to / then go into /tmp
+                    local depth = #vim.split(vim.fn.expand('%:p:h'), '/', { trimempty = true })
+                    local cfg = require('md-pdf.config').options
+                    local saved = cfg.output_path
+                    cfg.output_path = string.rep('../', depth) .. 'tmp/md-pdf'
+                    require('md-pdf').convert_md_to_pdf()
+                    cfg.output_path = saved -- the plugin reads it synchronously, so restoring now is safe
+                end,
+                ft = 'markdown',
+                desc = 'Markdown to PDF (temp preview in /tmp)',
             },
         },
         opts = {
@@ -76,7 +92,7 @@ return {
         },
     },
 
-    --[[ CSV: csvview aligns columns, rainbow_csv colours them ]]
+    --[[ CSV: csvview aligns and colours columns ]]
     {
         'hat0uma/csvview.nvim',
         ft = csv_filetypes,
@@ -84,12 +100,6 @@ return {
             require('csvview').setup({ view = { display_mode = 'border' } })
             vim.cmd('CsvViewEnable')
         end,
-    },
-    {
-        'cameron-wags/rainbow_csv.nvim',
-        config = true,
-        ft = csv_filetypes,
-        cmd = { 'RainbowDelim', 'RainbowDelimSimple', 'RainbowDelimQuoted', 'RainbowMultiDelim' },
     },
 
     --[[ Rust ]]
